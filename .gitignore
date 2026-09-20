@@ -1,0 +1,21 @@
+# Vivado generated/build files
+*.jou
+*.log
+*.str
+*.pb
+*.wdb
+
+.Xil/
+*.cache/
+*.gen/
+*.hw/
+*.runs/
+*.sim/
+*.ip_user_files/
+*.ioplanning/
+
+# OS/editor junk
+.DS_Store
+Thumbs.db
+*.swp*.dcp
+eclypse_test_project.srcs/utils_1/
