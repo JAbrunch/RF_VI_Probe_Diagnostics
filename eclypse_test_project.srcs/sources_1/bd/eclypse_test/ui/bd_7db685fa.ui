@@ -1,60 +1,62 @@
 {
    "ActiveEmotionalView":"Default View",
-   "Default View_ScaleFactor":"1.104",
-   "Default View_TopLeft":"-478,-256",
+   "Default View_ScaleFactor":"0.78953",
+   "Default View_TopLeft":"433,-513",
    "ExpandedHierarchyInLayout":"",
    "guistr":"# # String gsaved with Nlview 7.8.0 2024-04-26 e1825d835c VDI=44 GEI=38 GUI=JA:21.0
 #  -string -flagsOSRD
-preplace port CDCE_IIC -pg 1 -lvl 5 -x 1030 -y -140 -defaultsOSRD
-preplace port DDR_0 -pg 1 -lvl 2 -x -160 -y -390 -defaultsOSRD -top
-preplace port FIXED_IO_0 -pg 1 -lvl 2 -x -20 -y -390 -defaultsOSRD -top
+preplace port CDCE_IIC -pg 1 -lvl 5 -x 1180 -y -140 -defaultsOSRD
+preplace port DDR_0 -pg 1 -lvl 2 -x -160 -y -440 -defaultsOSRD -top
+preplace port FIXED_IO_0 -pg 1 -lvl 2 -x -20 -y -440 -defaultsOSRD -top
 preplace port port-id_ZmodDcoClkIn -pg 1 -lvl 0 -x -620 -y 190 -defaultsOSRD
-preplace port port-id_ZmodSync -pg 1 -lvl 5 -x 1030 -y 40 -defaultsOSRD
-preplace port port-id_REFSEL -pg 1 -lvl 5 -x 1030 -y 230 -defaultsOSRD
-preplace port port-id_HW_SW_CTRL -pg 1 -lvl 5 -x 1030 -y 260 -defaultsOSRD
-preplace port port-id_ZmodADC_Sclk -pg 1 -lvl 5 -x 1030 -y 170 -defaultsOSRD
-preplace port port-id_ZmodADC_SDIO -pg 1 -lvl 5 -x 1030 -y 70 -defaultsOSRD
-preplace port port-id_ZmodADC_CS -pg 1 -lvl 5 -x 1030 -y 110 -defaultsOSRD
-preplace port port-id_PDNout_n -pg 1 -lvl 5 -x 1030 -y 290 -defaultsOSRD
+preplace port port-id_ZmodSync -pg 1 -lvl 5 -x 1180 -y 40 -defaultsOSRD
+preplace port port-id_REFSEL -pg 1 -lvl 5 -x 1180 -y 230 -defaultsOSRD
+preplace port port-id_HW_SW_CTRL -pg 1 -lvl 5 -x 1180 -y 260 -defaultsOSRD
+preplace port port-id_ZmodADC_Sclk -pg 1 -lvl 5 -x 1180 -y 170 -defaultsOSRD
+preplace port port-id_ZmodADC_SDIO -pg 1 -lvl 5 -x 1180 -y 70 -defaultsOSRD
+preplace port port-id_ZmodADC_CS -pg 1 -lvl 5 -x 1180 -y 110 -defaultsOSRD
+preplace port port-id_PDNout_n -pg 1 -lvl 5 -x 1180 -y 290 -defaultsOSRD
 preplace portBus ZmodADC_Data -pg 1 -lvl 0 -x -620 -y 230 -defaultsOSRD
 preplace portBus CDCE_GPIO_4 -pg 1 -lvl 0 -x -620 -y 340 -defaultsOSRD
 preplace portBus CDCE_GPIO_1 -pg 1 -lvl 0 -x -620 -y 310 -defaultsOSRD
 preplace inst processing_system7_0 -pg 1 -lvl 1 -x -410 -y -80 -defaultsOSRD
-preplace inst ZmodDigitizerControl_0 -pg 1 -lvl 3 -x 410 -y 70 -defaultsOSRD
-preplace inst ila_0 -pg 1 -lvl 4 -x 840 -y -140 -defaultsOSRD
-preplace inst xlconstant_0 -pg 1 -lvl 4 -x 840 -y 60 -defaultsOSRD -orient R180
+preplace inst ZmodDigitizerControl_0 -pg 1 -lvl 3 -x 570 -y 90 -defaultsOSRD
+preplace inst STATUS_ILA -pg 1 -lvl 4 -x 1000 -y -100 -defaultsOSRD
+preplace inst xlconstant_0 -pg 1 -lvl 4 -x 1000 -y 100 -defaultsOSRD -orient R180
 preplace inst xlconstant_1 -pg 1 -lvl 2 -x -10 -y 170 -defaultsOSRD
 preplace inst proc_sys_reset_0 -pg 1 -lvl 2 -x -10 -y 30 -defaultsOSRD
 preplace inst util_vector_logic_0 -pg 1 -lvl 2 -x -10 -y 320 -defaultsOSRD
-preplace netloc ZmodDigitizerControl_0_doDataAxisTdata 1 3 1 600 -200n
-preplace netloc ZmodDigitizerControl_0_doDataAxisTvalid 1 3 1 620 -180n
-preplace netloc xlconstant_0_dout 1 1 3 -190 -80 230 -180 610
-preplace netloc processing_system7_0_FCLK_CLK0 1 1 3 -200 -70 200 -190 680
-preplace netloc xlconstant_1_dout 1 2 1 200 20n
+preplace inst ADC_ILA -pg 1 -lvl 4 -x 1000 -y -330 -defaultsOSRD
+preplace netloc xlconstant_0_dout 1 1 3 -190 250 370 340 810
+preplace netloc processing_system7_0_FCLK_CLK0 1 1 3 -190 -70 350 -160 850
+preplace netloc xlconstant_1_dout 1 2 1 350 40n
 preplace netloc processing_system7_0_FCLK_RESET0_N 1 1 1 -260 -40n
-preplace netloc DcoClkIn_0_1 1 0 3 N 190 -240 230 210J
-preplace netloc diZmodADC_Data_0_1 1 0 3 -600 240 N 240 220J
-preplace netloc ZmodDigitizerControl_0_aZmodSync 1 3 2 640J -280 950J
-preplace netloc ZmodDigitizerControl_0_aREFSEL 1 3 2 NJ 220 940
-preplace netloc ZmodDigitizerControl_0_aHW_SW_CTRL 1 3 2 690J 260 NJ
-preplace netloc ZmodDigitizerControl_0_sZmodADC_Sclk 1 3 2 600J 170 NJ
-preplace netloc Net 1 3 2 NJ 120 940J
-preplace netloc ZmodDigitizerControl_0_sZmodADC_CS 1 3 2 NJ 140 950J
-preplace netloc ZmodDigitizerControl_0_sPDNout_n 1 3 2 590J 290 NJ
+preplace netloc DcoClkIn_0_1 1 0 3 N 190 -260 230 360J
+preplace netloc diZmodADC_Data_0_1 1 0 3 -600 240 N 240 380J
+preplace netloc ZmodDigitizerControl_0_aZmodSync 1 3 2 860J 40 NJ
+preplace netloc ZmodDigitizerControl_0_aREFSEL 1 3 2 NJ 240 1100
+preplace netloc ZmodDigitizerControl_0_aHW_SW_CTRL 1 3 2 NJ 260 NJ
+preplace netloc ZmodDigitizerControl_0_sZmodADC_Sclk 1 3 2 860J 170 NJ
+preplace netloc Net 1 3 2 850J 30 1100J
+preplace netloc ZmodDigitizerControl_0_sZmodADC_CS 1 3 2 NJ 160 1100J
+preplace netloc ZmodDigitizerControl_0_sPDNout_n 1 3 2 750J 290 NJ
 preplace netloc Op2_0_1 1 0 2 -600J 330 NJ
 preplace netloc Op1_0_1 1 0 2 N 310 NJ
-preplace netloc util_vector_logic_0_Res 1 2 1 230 140n
-preplace netloc ZmodDigitizerControl_0_sInitDoneClockGen 1 3 1 630 -160n
-preplace netloc ZmodDigitizerControl_0_sPLL_LockClockGen 1 3 1 650 -140n
-preplace netloc ZmodDigitizerControl_0_sZmodDcoPLL_Lock 1 3 1 670 -120n
-preplace netloc ZmodDigitizerControl_0_sInitDoneADC 1 3 1 590 -100n
-preplace netloc ZmodDigitizerControl_0_sConfigError 1 3 1 690 -80n
-preplace netloc proc_sys_reset_0_peripheral_aresetn 1 2 1 210 40n
-preplace netloc ZmodDigitizerControl_0_CDCE_IIC 1 3 2 660J 0 940J
-preplace netloc processing_system7_0_DDR 1 1 1 -240J -380n
-preplace netloc processing_system7_0_FIXED_IO 1 1 1 -260J -370n
-levelinfo -pg 1 -620 -410 -10 410 840 1030
-pagesize -pg 1 -db -bbox -sgen -830 -510 1190 1340
+preplace netloc util_vector_logic_0_Res 1 2 1 390 160n
+preplace netloc ZmodDigitizerControl_0_sInitDoneClockGen 1 3 1 780 -140n
+preplace netloc ZmodDigitizerControl_0_sPLL_LockClockGen 1 3 1 800 -120n
+preplace netloc ZmodDigitizerControl_0_sZmodDcoPLL_Lock 1 3 1 830 -100n
+preplace netloc ZmodDigitizerControl_0_sInitDoneADC 1 3 1 840 -80n
+preplace netloc ZmodDigitizerControl_0_sConfigError 1 3 1 770 -60n
+preplace netloc proc_sys_reset_0_peripheral_aresetn 1 2 1 390 60n
+preplace netloc ZmodDigitizerControl_0_doDataAxisTdata 1 3 1 750 -340n
+preplace netloc ZmodDigitizerControl_0_doDataAxisTvalid 1 3 1 760 -320n
+preplace netloc ZmodDigitizerControl_0_ZmodDcoClkOut 1 3 1 790 -300n
+preplace netloc ZmodDigitizerControl_0_CDCE_IIC 1 3 2 820J 20 1100J
+preplace netloc processing_system7_0_DDR 1 1 1 -250J -430n
+preplace netloc processing_system7_0_FIXED_IO 1 1 1 -260J -420n
+levelinfo -pg 1 -620 -410 -10 570 1000 1180
+pagesize -pg 1 -db -bbox -sgen -830 -560 1340 1340
 "
 }
 {

@@ -2,7 +2,7 @@
   "schema": "xilinx.com:schema:json_instance:1.0",
   "ip_inst": {
     "xci_name": "eclypse_test_ila_0_0",
-    "cell_name": "ila_0",
+    "cell_name": "STATUS_ILA",
     "component_reference": "xilinx.com:ip:ila:6.2",
     "ip_revision": "18",
     "gen_directory": "../../../../../../eclypse_test_project.gen/sources_1/bd/eclypse_test/ip/eclypse_test_ila_0_0",
