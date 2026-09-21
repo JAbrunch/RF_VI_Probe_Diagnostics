@@ -1,11 +1,14 @@
-# Vivado generated/build files
+# Vivado & Synthesized Design Checkpoints
 *.jou
 *.log
 *.str
 *.pb
 *.wdb
+*.backup
+*.dcp
 
 .Xil/
+hd_visual/
 *.cache/
 *.gen/
 *.hw/
@@ -14,8 +17,29 @@
 *.ip_user_files/
 *.ioplanning/
 
-# OS/editor junk
+# Do not track local Vivado run/synthesis utils
+**/utils_1/
+
+# Vitis / Eclipse Baremetal Workspaces & Artifacts
+ps/platform/
+.metadata/
+*.o
+*.elf
+*.bin
+*.d
+Debug/
+Release/
+.settings/
+.project
+.cproject
+
+# Python & Verification Script Artifacts
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS & Editor Junk
 .DS_Store
 Thumbs.db
-*.swp*.dcp
-eclypse_test_project.srcs/utils_1/
+*.swp
+*~
