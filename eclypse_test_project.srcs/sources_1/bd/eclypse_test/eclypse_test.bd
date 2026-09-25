@@ -1,13 +1,14 @@
 {
   "design": {
     "design_info": {
-      "boundary_crc": "0x5B8FA938EAB7C61F",
+      "boundary_crc": "0x5B8FA938FC963FE4",
       "device": "xc7z020clg484-1",
       "gen_directory": "../../../../eclypse_test_project.gen/sources_1/bd/eclypse_test",
       "name": "eclypse_test",
       "rev_ctrl_bd_flag": "RevCtrlBdOff",
       "synth_flow_mode": "Hierarchical",
-      "tool_version": "2025.1"
+      "tool_version": "2025.1",
+      "validated": "true"
     },
     "design_tree": {
       "processing_system7_0": "",
@@ -20,7 +21,8 @@
       "ADC_ILA": "",
       "channel_unpacker_0": "",
       "dds_compiler_0": "",
-      "dds_unpacker_0": ""
+      "dds_unpacker_0": "",
+      "iq_mixer_0": ""
     },
     "interface_ports": {
       "CDCE_IIC": {
@@ -228,11 +230,23 @@
         "type": "clk",
         "direction": "I",
         "parameters": {
+          "CLK_DOMAIN": {
+            "value": "eclypse_test_ZmodDcoClkIn",
+            "value_src": "default"
+          },
           "FREQ_HZ": {
             "value": "125000000"
           },
           "FREQ_TOLERANCE_HZ": {
             "value": "-1"
+          },
+          "INSERT_VIP": {
+            "value": "0",
+            "value_src": "default"
+          },
+          "PHASE": {
+            "value": "0.0",
+            "value_src": "default"
           }
         }
       },
@@ -240,7 +254,13 @@
         "type": "data",
         "direction": "I",
         "left": "13",
-        "right": "0"
+        "right": "0",
+        "parameters": {
+          "LAYERED_METADATA": {
+            "value": "undef",
+            "value_src": "default"
+          }
+        }
       },
       "ZmodSync": {
         "direction": "O"
@@ -1272,7 +1292,30 @@
         "xci_name": "eclypse_test_ila_0_1",
         "xci_path": "ip\\eclypse_test_ila_0_1\\eclypse_test_ila_0_1.xci",
         "inst_hier_path": "ADC_ILA",
-        "has_run_ip_tcl": "true"
+        "has_run_ip_tcl": "true",
+        "parameters": {
+          "C_MONITOR_TYPE": {
+            "value": "Native"
+          },
+          "C_NUM_OF_PROBES": {
+            "value": "6"
+          },
+          "C_PROBE0_WIDTH": {
+            "value": "14"
+          },
+          "C_PROBE1_WIDTH": {
+            "value": "12"
+          },
+          "C_PROBE2_WIDTH": {
+            "value": "12"
+          },
+          "C_PROBE3_WIDTH": {
+            "value": "26"
+          },
+          "C_PROBE4_WIDTH": {
+            "value": "26"
+          }
+        }
       },
       "channel_unpacker_0": {
         "vlnv": "xilinx.com:module_ref:channel_unpacker:1.0",
@@ -1337,13 +1380,13 @@
             "value": "Twos_Complement"
           },
           "Output_Frequency1": {
-            "value": "0"
+            "value": "4"
           },
           "Output_Width": {
             "value": "12"
           },
           "PINC1": {
-            "value": "0"
+            "value": "101000111101011100001010"
           },
           "Parameter_Entry": {
             "value": "System_Parameters"
@@ -1388,6 +1431,55 @@
             "right": "0"
           },
           "dds_valid": {
+            "direction": "O"
+          }
+        }
+      },
+      "iq_mixer_0": {
+        "vlnv": "xilinx.com:module_ref:iq_mixer:1.0",
+        "ip_revision": "1",
+        "xci_name": "eclypse_test_iq_mixer_0_0",
+        "xci_path": "ip\\eclypse_test_iq_mixer_0_0\\eclypse_test_iq_mixer_0_0.xci",
+        "inst_hier_path": "iq_mixer_0",
+        "has_run_ip_tcl": "true",
+        "reference_info": {
+          "ref_type": "hdl",
+          "ref_name": "iq_mixer",
+          "boundary_crc": "0x0"
+        },
+        "ports": {
+          "adc_sample": {
+            "direction": "I",
+            "left": "13",
+            "right": "0"
+          },
+          "sine": {
+            "direction": "I",
+            "left": "11",
+            "right": "0"
+          },
+          "cosine": {
+            "direction": "I",
+            "left": "11",
+            "right": "0"
+          },
+          "adc_valid": {
+            "direction": "I"
+          },
+          "dds_valid": {
+            "direction": "I"
+          },
+          "i_mixed": {
+            "direction": "O",
+            "left": "25",
+            "right": "0"
+          },
+          "q_mixed": {
+            "direction": "O",
+            "left": "25",
+            "right": "0"
+          },
+          "mixer_valid": {
             "direction": "O"
           }
         }
@@ -1466,14 +1558,12 @@
       "ZmodDigitizerControl_0_doDataAxisTdata": {
         "ports": [
           "ZmodDigitizerControl_0/doDataAxisTdata",
-          "ADC_ILA/probe5",
           "channel_unpacker_0/channel_data"
         ]
       },
       "ZmodDigitizerControl_0_doDataAxisTvalid": {
         "ports": [
           "ZmodDigitizerControl_0/doDataAxisTvalid",
-          "ADC_ILA/probe25",
           "channel_unpacker_0/TVALID"
         ]
       },
@@ -1525,6 +1615,19 @@
           "STATUS_ILA/probe8"
         ]
       },
+      "channel_unpacker_0_sample_valid": {
+        "ports": [
+          "channel_unpacker_0/sample_valid",
+          "iq_mixer_0/adc_valid"
+        ]
+      },
+      "channel_unpacker_0_voltage_channel": {
+        "ports": [
+          "channel_unpacker_0/voltage_channel",
+          "iq_mixer_0/adc_sample",
+          "ADC_ILA/probe0"
+        ]
+      },
       "dds_compiler_0_m_axis_data_tdata": {
         "ports": [
           "dds_compiler_0/m_axis_data_tdata",
@@ -1537,10 +1640,48 @@
           "dds_unpacker_0/dds_valid_in"
         ]
       },
+      "dds_unpacker_0_cosine": {
+        "ports": [
+          "dds_unpacker_0/cosine",
+          "iq_mixer_0/cosine",
+          "ADC_ILA/probe2"
+        ]
+      },
+      "dds_unpacker_0_dds_valid": {
+        "ports": [
+          "dds_unpacker_0/dds_valid",
+          "iq_mixer_0/dds_valid"
+        ]
+      },
+      "dds_unpacker_0_sine": {
+        "ports": [
+          "dds_unpacker_0/sine",
+          "iq_mixer_0/sine",
+          "ADC_ILA/probe1"
+        ]
+      },
       "diZmodADC_Data_0_1": {
         "ports": [
           "ZmodADC_Data",
           "ZmodDigitizerControl_0/diZmodADC_Data"
+        ]
+      },
+      "iq_mixer_0_i_mixed": {
+        "ports": [
+          "iq_mixer_0/i_mixed",
+          "ADC_ILA/probe3"
+        ]
+      },
+      "iq_mixer_0_mixer_valid": {
+        "ports": [
+          "iq_mixer_0/mixer_valid",
+          "ADC_ILA/probe5"
+        ]
+      },
+      "iq_mixer_0_q_mixed": {
+        "ports": [
+          "iq_mixer_0/q_mixed",
+          "ADC_ILA/probe4"
         ]
       },
       "proc_sys_reset_0_peripheral_aresetn": {

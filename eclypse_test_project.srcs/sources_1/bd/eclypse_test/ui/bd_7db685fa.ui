@@ -1,67 +1,76 @@
 {
    "ActiveEmotionalView":"Default View",
-   "Default View_ScaleFactor":"0.517683",
-   "Default View_TopLeft":"-216,-4",
+   "Default View_ScaleFactor":"1.06009",
+   "Default View_TopLeft":"1002,51",
    "ExpandedHierarchyInLayout":"",
    "guistr":"# # String gsaved with Nlview 7.8.0 2024-04-26 e1825d835c VDI=44 GEI=38 GUI=JA:21.0
 #  -string -flagsOSRD
-preplace port CDCE_IIC -pg 1 -lvl 6 -x 1890 -y 460 -defaultsOSRD
-preplace port DDR_0 -pg 1 -lvl 1 -x 20 -y 120 -defaultsOSRD -top
-preplace port FIXED_IO_0 -pg 1 -lvl 1 -x 50 -y 120 -defaultsOSRD -top
+preplace port CDCE_IIC -pg 1 -lvl 8 -x 2590 -y 460 -defaultsOSRD
+preplace port DDR_0 -pg 1 -lvl 1 -x 20 -y 10 -defaultsOSRD -top
+preplace port FIXED_IO_0 -pg 1 -lvl 1 -x 50 -y 10 -defaultsOSRD -top
 preplace port port-id_ZmodDcoClkIn -pg 1 -lvl 0 -x -30 -y 710 -defaultsOSRD
-preplace port port-id_ZmodSync -pg 1 -lvl 6 -x 1890 -y 880 -defaultsOSRD
-preplace port port-id_REFSEL -pg 1 -lvl 6 -x 1890 -y 940 -defaultsOSRD
-preplace port port-id_HW_SW_CTRL -pg 1 -lvl 6 -x 1890 -y 970 -defaultsOSRD
-preplace port port-id_ZmodADC_Sclk -pg 1 -lvl 6 -x 1890 -y 910 -defaultsOSRD
-preplace port port-id_ZmodADC_SDIO -pg 1 -lvl 6 -x 1890 -y 820 -defaultsOSRD
-preplace port port-id_ZmodADC_CS -pg 1 -lvl 6 -x 1890 -y 850 -defaultsOSRD
-preplace port port-id_PDNout_n -pg 1 -lvl 6 -x 1890 -y 1000 -defaultsOSRD
+preplace port port-id_ZmodSync -pg 1 -lvl 8 -x 2590 -y 880 -defaultsOSRD
+preplace port port-id_REFSEL -pg 1 -lvl 8 -x 2590 -y 940 -defaultsOSRD
+preplace port port-id_HW_SW_CTRL -pg 1 -lvl 8 -x 2590 -y 970 -defaultsOSRD
+preplace port port-id_ZmodADC_Sclk -pg 1 -lvl 8 -x 2590 -y 910 -defaultsOSRD
+preplace port port-id_ZmodADC_SDIO -pg 1 -lvl 8 -x 2590 -y 820 -defaultsOSRD
+preplace port port-id_ZmodADC_CS -pg 1 -lvl 8 -x 2590 -y 850 -defaultsOSRD
+preplace port port-id_PDNout_n -pg 1 -lvl 8 -x 2590 -y 1000 -defaultsOSRD
 preplace portBus ZmodADC_Data -pg 1 -lvl 0 -x -30 -y 740 -defaultsOSRD
 preplace portBus CDCE_GPIO_4 -pg 1 -lvl 0 -x -30 -y 220 -defaultsOSRD
 preplace portBus CDCE_GPIO_1 -pg 1 -lvl 0 -x -30 -y 190 -defaultsOSRD
 preplace inst processing_system7_0 -pg 1 -lvl 1 -x 140 -y 320 -defaultsOSRD
-preplace inst ZmodDigitizerControl_0 -pg 1 -lvl 3 -x 870 -y 690 -defaultsOSRD
-preplace inst STATUS_ILA -pg 1 -lvl 5 -x 1670 -y 590 -defaultsOSRD
-preplace inst xlconstant_0 -pg 1 -lvl 4 -x 1260 -y 550 -defaultsOSRD -orient R180
+preplace inst ZmodDigitizerControl_0 -pg 1 -lvl 3 -x 900 -y 720 -defaultsOSRD
+preplace inst STATUS_ILA -pg 1 -lvl 5 -x 1770 -y 590 -defaultsOSRD
+preplace inst xlconstant_0 -pg 1 -lvl 4 -x 1360 -y 550 -defaultsOSRD -orient R180
 preplace inst xlconstant_1 -pg 1 -lvl 2 -x 480 -y 620 -defaultsOSRD
 preplace inst proc_sys_reset_0 -pg 1 -lvl 2 -x 480 -y 380 -defaultsOSRD
 preplace inst util_vector_logic_0 -pg 1 -lvl 2 -x 480 -y 210 -defaultsOSRD
-preplace inst ADC_ILA -pg 1 -lvl 5 -x 1670 -y 380 -defaultsOSRD
-preplace inst channel_unpacker_0 -pg 1 -lvl 5 -x 1670 -y 770 -defaultsOSRD
-preplace inst dds_compiler_0 -pg 1 -lvl 4 -x 1260 -y 220 -defaultsOSRD
-preplace inst dds_unpacker_0 -pg 1 -lvl 5 -x 1670 -y 230 -defaultsOSRD
-preplace netloc xlconstant_0_dout 1 1 3 310 480 690 440 1050
-preplace netloc processing_system7_0_FCLK_CLK0 1 1 4 310 280 660 940 1120J 710 1440
-preplace netloc xlconstant_1_dout 1 2 1 650 620n
-preplace netloc processing_system7_0_FCLK_RESET0_N 1 1 1 N 360
-preplace netloc DcoClkIn_0_1 1 0 3 NJ 710 290J 720 NJ
-preplace netloc diZmodADC_Data_0_1 1 0 3 NJ 740 NJ 740 NJ
-preplace netloc ZmodDigitizerControl_0_aZmodSync 1 3 3 NJ 720 1430J 880 NJ
-preplace netloc ZmodDigitizerControl_0_aREFSEL 1 3 3 NJ 840 1410J 890 1850J
-preplace netloc ZmodDigitizerControl_0_aHW_SW_CTRL 1 3 3 1050J 870 NJ 870 1860J
-preplace netloc ZmodDigitizerControl_0_sZmodADC_Sclk 1 3 3 NJ 780 1400J 910 NJ
-preplace netloc Net 1 3 3 NJ 740 1440J 850 1840J
-preplace netloc ZmodDigitizerControl_0_sZmodADC_CS 1 3 3 NJ 760 1420J 860 1860J
-preplace netloc ZmodDigitizerControl_0_sPDNout_n 1 3 3 NJ 880 1390J 900 1840J
-preplace netloc Op2_0_1 1 0 2 NJ 220 NJ
+preplace inst ADC_ILA -pg 1 -lvl 7 -x 2450 -y 150 -defaultsOSRD
+preplace inst channel_unpacker_0 -pg 1 -lvl 5 -x 1770 -y 770 -defaultsOSRD
+preplace inst dds_compiler_0 -pg 1 -lvl 4 -x 1360 -y 220 -defaultsOSRD
+preplace inst dds_unpacker_0 -pg 1 -lvl 5 -x 1770 -y 230 -defaultsOSRD
+preplace inst iq_mixer_0 -pg 1 -lvl 6 -x 2150 -y 220 -defaultsOSRD
+preplace netloc DcoClkIn_0_1 1 0 3 NJ 710 310J 750 NJ
+preplace netloc Net 1 3 5 NJ 770 1520J 850 NJ 850 N 850 2540
 preplace netloc Op1_0_1 1 0 2 NJ 190 310J
-preplace netloc util_vector_logic_0_Res 1 2 1 670 210n
-preplace netloc ZmodDigitizerControl_0_sInitDoneClockGen 1 3 2 1110J 480 1490
-preplace netloc ZmodDigitizerControl_0_sPLL_LockClockGen 1 3 2 1120J 490 1400
-preplace netloc ZmodDigitizerControl_0_sZmodDcoPLL_Lock 1 3 2 NJ 660 1400
-preplace netloc ZmodDigitizerControl_0_sInitDoneADC 1 3 2 1130J 610 N
-preplace netloc ZmodDigitizerControl_0_sConfigError 1 3 2 NJ 700 1420
-preplace netloc proc_sys_reset_0_peripheral_aresetn 1 2 1 680 420n
-preplace netloc ZmodDigitizerControl_0_doDataAxisTdata 1 3 2 1070J 460 1480
-preplace netloc ZmodDigitizerControl_0_doDataAxisTvalid 1 3 2 1060J 450 1500
-preplace netloc ZmodDigitizerControl_0_ZmodDcoClkOut 1 3 2 1100 410 N
+preplace netloc Op2_0_1 1 0 2 NJ 220 NJ
+preplace netloc ZmodDigitizerControl_0_ZmodDcoClkOut 1 3 4 1190 90 N 90 N 90 N
+preplace netloc ZmodDigitizerControl_0_aHW_SW_CTRL 1 3 5 NJ 890 NJ 890 NJ 890 N 890 2560
+preplace netloc ZmodDigitizerControl_0_aREFSEL 1 3 5 NJ 870 1490J 860 NJ 860 N 860 2570
+preplace netloc ZmodDigitizerControl_0_aZmodSync 1 3 5 NJ 750 1530J 870 NJ 870 N 870 2560
+preplace netloc ZmodDigitizerControl_0_sConfigError 1 3 2 1230J 640 1520
+preplace netloc ZmodDigitizerControl_0_sInitDoneADC 1 3 2 1220J 610 N
+preplace netloc ZmodDigitizerControl_0_sInitDoneClockGen 1 3 2 NJ 630 1490
+preplace netloc ZmodDigitizerControl_0_sPDNout_n 1 3 5 NJ 910 1490J 900 NJ 900 N 900 2540
+preplace netloc ZmodDigitizerControl_0_sPLL_LockClockGen 1 3 2 NJ 650 1500
+preplace netloc ZmodDigitizerControl_0_sZmodADC_CS 1 3 5 NJ 790 1510J 880 NJ 880 N 880 2550
+preplace netloc ZmodDigitizerControl_0_sZmodADC_Sclk 1 3 5 NJ 810 1500J 910 NJ 910 N 910 N
+preplace netloc ZmodDigitizerControl_0_sZmodDcoPLL_Lock 1 3 2 NJ 690 1530
 preplace netloc dds_compiler_0_m_axis_data_tdata 1 4 1 N 220
 preplace netloc dds_compiler_0_m_axis_data_tvalid 1 4 1 N 240
-preplace netloc ZmodDigitizerControl_0_CDCE_IIC 1 3 3 1080J 470 NJ 470 1840J
-preplace netloc processing_system7_0_DDR 1 1 1 290 140n
-preplace netloc processing_system7_0_FIXED_IO 1 1 1 300 130n
-levelinfo -pg 1 -30 140 480 870 1260 1670 1890
-pagesize -pg 1 -db -bbox -sgen -220 0 2050 1020
+preplace netloc diZmodADC_Data_0_1 1 0 3 NJ 740 290J 770 NJ
+preplace netloc proc_sys_reset_0_peripheral_aresetn 1 2 1 700 420n
+preplace netloc processing_system7_0_FCLK_CLK0 1 1 4 310 280 710 460 NJ 460 1560
+preplace netloc processing_system7_0_FCLK_RESET0_N 1 1 1 N 360
+preplace netloc util_vector_logic_0_Res 1 2 1 690 210n
+preplace netloc xlconstant_0_dout 1 1 3 310 480 720 470 1080
+preplace netloc xlconstant_1_dout 1 2 1 680 620n
+preplace netloc dds_unpacker_0_dds_valid 1 5 1 1940 250n
+preplace netloc channel_unpacker_0_sample_valid 1 5 1 2000 240n
+preplace netloc dds_unpacker_0_cosine 1 5 2 1970 110 2310
+preplace netloc dds_unpacker_0_sine 1 5 2 1980 120 2300
+preplace netloc channel_unpacker_0_voltage_channel 1 5 2 1990 100 2320
+preplace netloc ZmodDigitizerControl_0_doDataAxisTvalid 1 3 2 1200J 620 1550
+preplace netloc ZmodDigitizerControl_0_doDataAxisTdata 1 3 2 1210J 660 1540
+preplace netloc iq_mixer_0_mixer_valid 1 6 1 2320 210n
+preplace netloc iq_mixer_0_i_mixed 1 6 1 2300 170n
+preplace netloc iq_mixer_0_q_mixed 1 6 1 2310 190n
+preplace netloc ZmodDigitizerControl_0_CDCE_IIC 1 3 5 1090J 470 NJ 470 NJ 470 N 470 2540
+preplace netloc processing_system7_0_DDR 1 1 1 290 30n
+preplace netloc processing_system7_0_FIXED_IO 1 1 1 300 20n
+levelinfo -pg 1 -30 140 480 900 1360 1770 2150 2450 2590
+pagesize -pg 1 -db -bbox -sgen -220 -110 2770 1860
 "
 }
 {
