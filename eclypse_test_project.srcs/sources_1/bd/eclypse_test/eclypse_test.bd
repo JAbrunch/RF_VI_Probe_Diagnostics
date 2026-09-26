@@ -1301,22 +1301,22 @@
             "value": "Native"
           },
           "C_NUM_OF_PROBES": {
-            "value": "6"
+            "value": "5"
           },
           "C_PROBE0_WIDTH": {
-            "value": "14"
+            "value": "26"
           },
           "C_PROBE1_WIDTH": {
-            "value": "12"
+            "value": "1"
           },
           "C_PROBE2_WIDTH": {
-            "value": "12"
+            "value": "1"
           },
           "C_PROBE3_WIDTH": {
-            "value": "26"
+            "value": "48"
           },
           "C_PROBE4_WIDTH": {
-            "value": "26"
+            "value": "1"
           }
         }
       },
@@ -1841,7 +1841,8 @@
       "axis_wrapper_0_m_axis_tvalid": {
         "ports": [
           "axis_wrapper_0/m_axis_tvalid",
-          "fir_compiler_0/s_axis_data_tvalid"
+          "fir_compiler_0/s_axis_data_tvalid",
+          "ADC_ILA/probe1"
         ]
       },
       "channel_unpacker_0_sample_valid": {
@@ -1853,8 +1854,7 @@
       "channel_unpacker_0_voltage_channel": {
         "ports": [
           "channel_unpacker_0/voltage_channel",
-          "iq_mixer_0/adc_sample",
-          "ADC_ILA/probe0"
+          "iq_mixer_0/adc_sample"
         ]
       },
       "dco_clock_adapter_0_dco_clk": {
@@ -1881,8 +1881,7 @@
       "dds_unpacker_0_cosine": {
         "ports": [
           "dds_unpacker_0/cosine",
-          "iq_mixer_0/cosine",
-          "ADC_ILA/probe2"
+          "iq_mixer_0/cosine"
         ]
       },
       "dds_unpacker_0_dds_valid": {
@@ -1894,8 +1893,7 @@
       "dds_unpacker_0_sine": {
         "ports": [
           "dds_unpacker_0/sine",
-          "iq_mixer_0/sine",
-          "ADC_ILA/probe1"
+          "iq_mixer_0/sine"
         ]
       },
       "diZmodADC_Data_0_1": {
@@ -1904,30 +1902,36 @@
           "ZmodDigitizerControl_0/diZmodADC_Data"
         ]
       },
+      "fir_compiler_0_m_axis_data_tdata": {
+        "ports": [
+          "fir_compiler_0/m_axis_data_tdata",
+          "ADC_ILA/probe3"
+        ]
+      },
+      "fir_compiler_0_m_axis_data_tvalid": {
+        "ports": [
+          "fir_compiler_0/m_axis_data_tvalid",
+          "ADC_ILA/probe4"
+        ]
+      },
       "fir_compiler_0_s_axis_data_tready": {
         "ports": [
           "fir_compiler_0/s_axis_data_tready",
-          "axis_wrapper_0/m_axis_tready"
+          "axis_wrapper_0/m_axis_tready",
+          "ADC_ILA/probe2"
         ]
       },
       "iq_mixer_0_i_mixed": {
         "ports": [
           "iq_mixer_0/i_mixed",
-          "ADC_ILA/probe3",
-          "axis_wrapper_0/data_in"
+          "axis_wrapper_0/data_in",
+          "ADC_ILA/probe0"
         ]
       },
       "iq_mixer_0_mixer_valid": {
         "ports": [
           "iq_mixer_0/mixer_valid",
-          "ADC_ILA/probe5",
           "axis_wrapper_0/valid_in"
-        ]
-      },
-      "iq_mixer_0_q_mixed": {
-        "ports": [
-          "iq_mixer_0/q_mixed",
-          "ADC_ILA/probe4"
         ]
       },
       "proc_sys_reset_0_peripheral_aresetn": {
