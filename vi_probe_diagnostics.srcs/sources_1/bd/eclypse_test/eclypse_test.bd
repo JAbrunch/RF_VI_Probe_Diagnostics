@@ -27,8 +27,9 @@
       "axis_wrapper_0": "",
       "dco_clock_adapter_0": "",
       "cordic_0": "",
-      "xlslice_0": "",
-      "xlslice_1": ""
+      "axis_data_fifo_0": "",
+      "axis_packetizer_0": "",
+      "proc_sys_reset_1": ""
     },
     "interface_ports": {
       "CDCE_IIC": {
@@ -1304,7 +1305,7 @@
             "value": "Native"
           },
           "C_NUM_OF_PROBES": {
-            "value": "4"
+            "value": "7"
           },
           "C_PROBE0_WIDTH": {
             "value": "96"
@@ -1313,13 +1314,13 @@
             "value": "1"
           },
           "C_PROBE2_WIDTH": {
-            "value": "96"
+            "value": "1"
           },
           "C_PROBE3_WIDTH": {
             "value": "1"
           },
           "C_PROBE4_WIDTH": {
-            "value": "1"
+            "value": "96"
           },
           "C_PROBE5_WIDTH": {
             "value": "1"
@@ -1765,43 +1766,259 @@
           },
           "Phase_Format": {
             "value": "Scaled_Radians"
+          },
+          "flow_control": {
+            "value": "Blocking"
+          },
+          "out_tready": {
+            "value": "true"
           }
         }
       },
-      "xlslice_0": {
-        "vlnv": "xilinx.com:ip:xlslice:1.0",
-        "ip_revision": "5",
-        "xci_name": "eclypse_test_xlslice_0_2",
-        "xci_path": "ip\\eclypse_test_xlslice_0_2\\eclypse_test_xlslice_0_2.xci",
-        "inst_hier_path": "xlslice_0",
+      "axis_data_fifo_0": {
+        "vlnv": "xilinx.com:ip:axis_data_fifo:2.0",
+        "ip_revision": "17",
+        "xci_name": "eclypse_test_axis_data_fifo_0_0",
+        "xci_path": "ip\\eclypse_test_axis_data_fifo_0_0\\eclypse_test_axis_data_fifo_0_0.xci",
+        "inst_hier_path": "axis_data_fifo_0",
         "has_run_ip_tcl": "true",
         "parameters": {
-          "DIN_FROM": {
-            "value": "47"
+          "HAS_TLAST": {
+            "value": "1"
           },
-          "DIN_WIDTH": {
-            "value": "96"
+          "IS_ACLK_ASYNC": {
+            "value": "1"
+          },
+          "TDATA_NUM_BYTES": {
+            "value": "12"
+          }
+        },
+        "interface_ports": {
+          "S_AXIS": {
+            "bd_attributes": {
+              "BRIDGES": {
+                "value": "M_AXIS",
+                "value_src": "auto"
+              },
+              "TYPE": {
+                "value": "INTERIOR",
+                "value_src": "auto"
+              }
+            },
+            "vlnv": "xilinx.com:interface:axis_rtl:1.0",
+            "mode": "Slave",
+            "bridges": [
+              "M_AXIS"
+            ]
+          },
+          "M_AXIS": {
+            "bd_attributes": {
+              "TYPE": {
+                "value": "INTERIOR",
+                "value_src": "auto"
+              }
+            }
           }
         }
       },
-      "xlslice_1": {
-        "vlnv": "xilinx.com:ip:xlslice:1.0",
-        "ip_revision": "5",
-        "xci_name": "eclypse_test_xlslice_0_3",
-        "xci_path": "ip\\eclypse_test_xlslice_0_3\\eclypse_test_xlslice_0_3.xci",
-        "inst_hier_path": "xlslice_1",
+      "axis_packetizer_0": {
+        "vlnv": "xilinx.com:module_ref:axis_packetizer:1.0",
+        "ip_revision": "1",
+        "xci_name": "eclypse_test_axis_packetizer_0_0",
+        "xci_path": "ip\\eclypse_test_axis_packetizer_0_0\\eclypse_test_axis_packetizer_0_0.xci",
+        "inst_hier_path": "axis_packetizer_0",
         "has_run_ip_tcl": "true",
-        "parameters": {
-          "DIN_FROM": {
-            "value": "95"
+        "reference_info": {
+          "ref_type": "hdl",
+          "ref_name": "axis_packetizer",
+          "boundary_crc": "0x0"
+        },
+        "interface_ports": {
+          "m_axis": {
+            "mode": "Master",
+            "vlnv_bus_definition": "xilinx.com:interface:axis:1.0",
+            "vlnv": "xilinx.com:interface:axis_rtl:1.0",
+            "parameters": {
+              "TDATA_NUM_BYTES": {
+                "value": "12",
+                "value_src": "auto"
+              },
+              "TDEST_WIDTH": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "TID_WIDTH": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "TUSER_WIDTH": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "HAS_TREADY": {
+                "value": "1",
+                "value_src": "constant"
+              },
+              "HAS_TSTRB": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "HAS_TKEEP": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "HAS_TLAST": {
+                "value": "1",
+                "value_src": "constant"
+              },
+              "FREQ_HZ": {
+                "value": "100000000",
+                "value_src": "const_prop"
+              },
+              "PHASE": {
+                "value": "0.0",
+                "value_src": "const_prop"
+              },
+              "CLK_DOMAIN": {
+                "value": "eclypse_test_dco_clock_adapter_0_0_dco_clk",
+                "value_src": "default_prop"
+              }
+            },
+            "port_maps": {
+              "TDATA": {
+                "physical_name": "m_axis_tdata",
+                "direction": "O",
+                "left": "95",
+                "right": "0"
+              },
+              "TLAST": {
+                "physical_name": "m_axis_tlast",
+                "direction": "O"
+              },
+              "TVALID": {
+                "physical_name": "m_axis_tvalid",
+                "direction": "O"
+              },
+              "TREADY": {
+                "physical_name": "m_axis_tready",
+                "direction": "I"
+              }
+            }
           },
-          "DIN_TO": {
-            "value": "48"
+          "s_axis": {
+            "mode": "Slave",
+            "vlnv_bus_definition": "xilinx.com:interface:axis:1.0",
+            "vlnv": "xilinx.com:interface:axis_rtl:1.0",
+            "parameters": {
+              "TDATA_NUM_BYTES": {
+                "value": "12",
+                "value_src": "auto"
+              },
+              "TDEST_WIDTH": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "TID_WIDTH": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "TUSER_WIDTH": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "HAS_TREADY": {
+                "value": "1",
+                "value_src": "constant"
+              },
+              "HAS_TSTRB": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "HAS_TKEEP": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "HAS_TLAST": {
+                "value": "0",
+                "value_src": "constant"
+              },
+              "FREQ_HZ": {
+                "value": "100000000",
+                "value_src": "const_prop"
+              },
+              "PHASE": {
+                "value": "0.0",
+                "value_src": "const_prop"
+              },
+              "CLK_DOMAIN": {
+                "value": "eclypse_test_dco_clock_adapter_0_0_dco_clk",
+                "value_src": "default_prop"
+              }
+            },
+            "port_maps": {
+              "TDATA": {
+                "physical_name": "s_axis_tdata",
+                "direction": "I",
+                "left": "95",
+                "right": "0"
+              },
+              "TVALID": {
+                "physical_name": "s_axis_tvalid",
+                "direction": "I"
+              },
+              "TREADY": {
+                "physical_name": "s_axis_tready",
+                "direction": "O"
+              }
+            }
+          }
+        },
+        "ports": {
+          "clk": {
+            "type": "clk",
+            "direction": "I",
+            "parameters": {
+              "ASSOCIATED_BUSIF": {
+                "value": "m_axis:s_axis",
+                "value_src": "constant"
+              },
+              "ASSOCIATED_RESET": {
+                "value": "resetn",
+                "value_src": "constant"
+              },
+              "FREQ_HZ": {
+                "value": "100000000",
+                "value_src": "const_prop"
+              },
+              "PHASE": {
+                "value": "0.0",
+                "value_src": "const_prop"
+              },
+              "CLK_DOMAIN": {
+                "value": "eclypse_test_dco_clock_adapter_0_0_dco_clk",
+                "value_src": "default_prop"
+              }
+            }
           },
-          "DIN_WIDTH": {
-            "value": "96"
+          "resetn": {
+            "type": "rst",
+            "direction": "I",
+            "parameters": {
+              "POLARITY": {
+                "value": "ACTIVE_LOW",
+                "value_src": "constant"
+              }
+            }
           }
         }
+      },
+      "proc_sys_reset_1": {
+        "vlnv": "xilinx.com:ip:proc_sys_reset:5.0",
+        "ip_revision": "17",
+        "xci_name": "eclypse_test_proc_sys_reset_1_0",
+        "xci_path": "ip\\eclypse_test_proc_sys_reset_1_0\\eclypse_test_proc_sys_reset_1_0.xci",
+        "inst_hier_path": "proc_sys_reset_1",
+        "has_run_ip_tcl": "true"
       }
     },
     "interface_nets": {
@@ -1933,6 +2150,58 @@
           "STATUS_ILA/probe8"
         ]
       },
+      "axis_data_fifo_0_m_axis_tdata": {
+        "ports": [
+          "axis_data_fifo_0/m_axis_tdata",
+          "ADC_ILA/probe4"
+        ]
+      },
+      "axis_data_fifo_0_m_axis_tlast": {
+        "ports": [
+          "axis_data_fifo_0/m_axis_tlast",
+          "ADC_ILA/probe6"
+        ]
+      },
+      "axis_data_fifo_0_m_axis_tvalid": {
+        "ports": [
+          "axis_data_fifo_0/m_axis_tvalid",
+          "ADC_ILA/probe5"
+        ]
+      },
+      "axis_data_fifo_0_s_axis_tready": {
+        "ports": [
+          "axis_data_fifo_0/s_axis_tready",
+          "axis_packetizer_0/m_axis_tready",
+          "ADC_ILA/probe2"
+        ]
+      },
+      "axis_packetizer_0_m_axis_tdata": {
+        "ports": [
+          "axis_packetizer_0/m_axis_tdata",
+          "axis_data_fifo_0/s_axis_tdata",
+          "ADC_ILA/probe0"
+        ]
+      },
+      "axis_packetizer_0_m_axis_tlast": {
+        "ports": [
+          "axis_packetizer_0/m_axis_tlast",
+          "axis_data_fifo_0/s_axis_tlast",
+          "ADC_ILA/probe3"
+        ]
+      },
+      "axis_packetizer_0_m_axis_tvalid": {
+        "ports": [
+          "axis_packetizer_0/m_axis_tvalid",
+          "axis_data_fifo_0/s_axis_tvalid",
+          "ADC_ILA/probe1"
+        ]
+      },
+      "axis_packetizer_0_s_axis_tready": {
+        "ports": [
+          "axis_packetizer_0/s_axis_tready",
+          "cordic_0/m_axis_dout_tready"
+        ]
+      },
       "axis_wrapper_0_m_axis_tdata": {
         "ports": [
           "axis_wrapper_0/m_axis_tdata",
@@ -1960,15 +2229,13 @@
       "cordic_0_m_axis_dout_tdata": {
         "ports": [
           "cordic_0/m_axis_dout_tdata",
-          "xlslice_0/Din",
-          "xlslice_1/Din",
-          "ADC_ILA/probe2"
+          "axis_packetizer_0/s_axis_tdata"
         ]
       },
       "cordic_0_m_axis_dout_tvalid": {
         "ports": [
           "cordic_0/m_axis_dout_tvalid",
-          "ADC_ILA/probe3"
+          "axis_packetizer_0/s_axis_tvalid"
         ]
       },
       "dco_clock_adapter_0_dco_clk": {
@@ -1978,7 +2245,10 @@
           "ADC_ILA/clk",
           "fir_compiler_0/aclk",
           "axis_wrapper_0/axis_clk",
-          "cordic_0/aclk"
+          "cordic_0/aclk",
+          "axis_packetizer_0/clk",
+          "proc_sys_reset_1/slowest_sync_clk",
+          "axis_data_fifo_0/s_axis_aclk"
         ]
       },
       "dds_compiler_0_m_axis_data_tdata": {
@@ -2020,15 +2290,13 @@
       "fir_compiler_0_m_axis_data_tdata": {
         "ports": [
           "fir_compiler_0/m_axis_data_tdata",
-          "cordic_0/s_axis_cartesian_tdata",
-          "ADC_ILA/probe0"
+          "cordic_0/s_axis_cartesian_tdata"
         ]
       },
       "fir_compiler_0_m_axis_data_tvalid": {
         "ports": [
           "fir_compiler_0/m_axis_data_tvalid",
-          "cordic_0/s_axis_cartesian_tvalid",
-          "ADC_ILA/probe1"
+          "cordic_0/s_axis_cartesian_tvalid"
         ]
       },
       "fir_compiler_0_s_axis_data_tready": {
@@ -2061,18 +2329,27 @@
           "ZmodDigitizerControl_0/aRst_n"
         ]
       },
+      "proc_sys_reset_1_peripheral_aresetn": {
+        "ports": [
+          "proc_sys_reset_1/peripheral_aresetn",
+          "axis_packetizer_0/resetn",
+          "axis_data_fifo_0/s_axis_aresetn"
+        ]
+      },
       "processing_system7_0_FCLK_CLK0": {
         "ports": [
           "processing_system7_0/FCLK_CLK0",
           "ZmodDigitizerControl_0/SysClk100",
           "proc_sys_reset_0/slowest_sync_clk",
-          "STATUS_ILA/clk"
+          "STATUS_ILA/clk",
+          "axis_data_fifo_0/m_axis_aclk"
         ]
       },
       "processing_system7_0_FCLK_RESET0_N": {
         "ports": [
           "processing_system7_0/FCLK_RESET0_N",
-          "proc_sys_reset_0/ext_reset_in"
+          "proc_sys_reset_0/ext_reset_in",
+          "proc_sys_reset_1/ext_reset_in"
         ]
       },
       "util_vector_logic_0_Res": {
@@ -2086,7 +2363,9 @@
           "xlconstant_0/dout",
           "ZmodDigitizerControl_0/doDataAxisTready",
           "ZmodDigitizerControl_0/sEnableAcquisition",
-          "proc_sys_reset_0/dcm_locked"
+          "proc_sys_reset_0/dcm_locked",
+          "proc_sys_reset_1/dcm_locked",
+          "axis_data_fifo_0/m_axis_tready"
         ]
       },
       "xlconstant_1_dout": {
