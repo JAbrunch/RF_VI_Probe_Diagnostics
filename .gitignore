@@ -43,3 +43,19 @@ __pycache__/
 Thumbs.db
 *.swp
 *~
+
+# Vitis / Eclipse Baremetal Workspaces & Artifacts
+ps/platform/
+.metadata/
+.rigel_lopper/
+_ide/
+compile_commands.json
+*.o
+*.elf
+*.bin
+*.d
+Debug/
+Release/
+.settings/
+.project
+.cproject
