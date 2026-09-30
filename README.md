@@ -24,17 +24,13 @@ Shared DDS / NCO
    ↓
 I/Q Mixer
    ↓
-Low-Pass FIR
-   ↓
-Decimate by 10
+Low-Pass FIR / Decimation
    ↓
 CORDIC Magnitude / Phase
    ↓
 AXI Stream Packetizer
    ↓
 Asynchronous AXI Stream FIFO
-   ↓
-96-bit → 128-bit AXI Stream Width Conversion
    ↓
 AXI DMA
    ↓
@@ -43,101 +39,57 @@ Zynq PS DDR
 ARM Processing System
 ```
 
-The DSP chain currently uses a shared NCO so that I/Q generation remains coherent between measurement channels.
+The DSP chain uses a shared NCO so that voltage and current measurements remain phase coherent.
 
 ## Current Status
 
-### ADC and Clocking
+### FPGA DSP
 
-- Zmod clock-generator initialization verified
-- ADC initialization and acquisition verified
-- DCO PLL lock verified
-- 100 MS/s ADC clock domain verified
+- Zmod ADC initialization and 100 MS/s acquisition verified
 - Dual ADC channel unpacking implemented
-- AXI Stream valid/ready behavior verified
-
-### Digital Downconversion
-
-- Shared DDS/NCO integrated
-- Signed I/Q mixer implemented
+- Shared DDS/NCO and signed I/Q mixer integrated
 - Mixer verified against MATLAB golden vectors
-  - 4,000 / 4,000 samples matched in behavioral simulation
+- 67-tap FIR integrated with decimation by 10
+- FIR verified against MATLAB in simulation and hardware
+- CORDIC magnitude and phase extraction integrated and verified
 
-### FIR Filtering and Decimation
-
-- 67-tap low-pass FIR integrated using Vivado FIR Compiler
-- FIR configured for decimation by 10
-- FIR coefficient quantization verified against generated Vivado coefficient data
-- FIR verified against a bit-true MATLAB model
-  - 4,000 / 4,000 samples matched in behavioral simulation
-- FIR verified on implemented FPGA hardware using ILA capture
-  - 914 / 914 comparable samples matched exactly
-  - Maximum integer error: 0
-
-### Magnitude and Phase Extraction
-
-- Vivado CORDIC integrated in Translate/vectoring mode
-- 46-bit signed I/Q data converted to 48-bit magnitude and phase outputs
-- CORDIC verified against MATLAB reference calculations
-- Hardware output demonstrated near bit-exact agreement with MATLAB
-  - Magnitude error below approximately 1 output code
-  - Phase error on the order of CORDIC output quantization
-
-### AXI Stream Packetization and Clock-Domain Crossing
+### AXI Stream and DMA
 
 - Custom AXI Stream packetizer implemented
-- Packet length currently configured for 16 processed samples
-- Packetizer verified under:
-  - Normal transfers
-  - TVALID gaps
-  - TREADY backpressure
-  - Mid-packet stalls
-  - TLAST stalls
-- Asynchronous AXI4-Stream FIFO integrated between:
-  - ADC DCO clock domain
-  - Zynq PS FCLK0 clock domain
-- FIFO hardware behavior verified using ILA
-- Packet data and TLAST preservation verified across the clock-domain crossing
+- Asynchronous AXI Stream FIFO integrated between ADC and PS clock domains
+- 96-bit CORDIC output converted to 128-bit DMA stream
+- AXI DMA S2MM transfers into PS DDR verified
+- Current packet size configured for 4,096 processed samples
+- Large-block DDR capture and UART readback verified
 
-### DMA and Processing-System Interface
+### ARM Processing
 
-- AXI4-Stream Data Width Converter integrated
-  - 96-bit DSP stream converted to 128-bit DMA stream
-- AXI DMA configured for S2MM transfers into PS DDR
-- DMA control path implemented through PS M_AXI_GP0
-- DMA DDR write path implemented through PS S_AXI_HP0
-- Bare-metal Vitis application created for `ps7_cortexa9_0`
-- AXI DMA initialization verified from the ARM processor
-- S2MM transfer and DDR readback verified
-- ARM-side cache invalidation implemented before reading DMA receive data
-- UART output from the ARM verified at 115200 baud
+- 12-byte CORDIC result records decoded from DDR
+- 48-bit magnitude reconstruction verified
+- Signed 48-bit phase reconstruction and sign extension verified
+- Function-generator testing produced stable magnitude and phase measurements
+- UART output verified at 115200 baud
 
-A current startup synchronization issue has also been identified and characterized: the AXI DMA S2MM interface can accept several stream beats before the receive transfer is armed, causing the first software-triggered capture to begin partway through a packet. The current test records 128 bytes of a 192-byte packet, matching the expected four-beat startup offset on the 128-bit DMA interface.
+A 64-byte packet-boundary offset is currently present in the DMA capture path. The issue has been characterized and software record alignment is working for testing.
 
 ## Verification Approach
 
-The FPGA signal-processing chain is being validated stage-by-stage using:
+The signal-processing chain is validated using:
 
 - MATLAB bit-true reference models
-- Generated test vectors
 - Behavioral simulation
-- Vivado Integrated Logic Analyzer captures
-- Hardware/software comparison scripts
+- Vivado ILA captures
+- Hardware/software comparison
 - ARM-side DDR readback through AXI DMA
-
-Validation scripts, test vectors, hardware captures, and analysis results are maintained in the repository.
 
 ## Current Development Focus
 
-- Resolve DMA / AXI Stream packet-boundary synchronization
-- Complete clean 192-byte packet transfers into PS DDR
-- Expand the FIR/DSP datapath to process both voltage and current channels simultaneously
-- Maintain matched processing latency between voltage and current paths
-- Decode magnitude and phase measurements in ARM software
-- Implement continuous or buffered DMA acquisition
-- Add voltage/current calibration
-- Implement Ethernet communication to the host PC
-- Integrate and calibrate the physical voltage and current sensors
+- Convert raw magnitude and phase values into calibrated measurements
+- Extend the DSP path to both voltage and current channels
+- Compute relative voltage/current phase
+- Increase decimation as needed to reduce output data rate
+- Add voltage/current sensor calibration
+- Implement continuous acquisition and Ethernet output
 
 ## Final System Goal
 
@@ -148,7 +100,8 @@ RF Current Sensor ──┘
                          ↓
                  FPGA DSP Processing
                          ↓
-                 Magnitude / Phase
+            V Magnitude / I Magnitude
+                 Relative Phase
                          ↓
                       AXI DMA
                          ↓
