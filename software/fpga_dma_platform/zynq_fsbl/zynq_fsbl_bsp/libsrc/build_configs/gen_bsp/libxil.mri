@@ -9,6 +9,7 @@ addlib C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl
 addlib C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/qspips/src/libqspips.a
 addlib C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/iicps/src/libiicps.a
 addlib C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/gpiops/src/libgpiops.a
+addlib C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/gpio/src/libgpio.a
 addlib C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/emacps/src/libemacps.a
 addlib C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/dmaps/src/libdmaps.a
 addlib C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/devcfg/src/libdevcfg.a

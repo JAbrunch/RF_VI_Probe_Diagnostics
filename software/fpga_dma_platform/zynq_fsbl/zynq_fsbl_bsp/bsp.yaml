@@ -226,6 +226,10 @@ drv_info:
     driver: xadcps
     ip_name: ps7_xadc
     path: C:\Xilinx\2025.1\Vitis\data\embeddedsw\XilinxProcessorIPLib\drivers\xadcps_v2_7
+  stream_enable:
+    driver: gpio
+    ip_name: axi_gpio
+    path: C:\Xilinx\2025.1\Vitis\data\embeddedsw\XilinxProcessorIPLib\drivers\gpio_v4_12
 lib_info:
   xiltimer:
     path: C:\Xilinx\2025.1\Vitis\data\embeddedsw\lib\sw_services\xiltimer_v2_2

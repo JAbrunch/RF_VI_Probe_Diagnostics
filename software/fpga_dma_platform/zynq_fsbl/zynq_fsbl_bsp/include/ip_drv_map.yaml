@@ -85,3 +85,6 @@ ps7_usb_0:
 ps7_xadc_0:
 - ps7_xadc
 - xadcps
+stream_enable:
+- axi_gpio
+- gpio

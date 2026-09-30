@@ -9,12 +9,12 @@
     "parameters": {
       "component_parameters": {
         "DATA_WIDTH": [ { "value": "96", "resolve_type": "user", "format": "long", "usage": "all" } ],
-        "PACKET_LEN": [ { "value": "16", "resolve_type": "user", "format": "long", "usage": "all" } ],
+        "PACKET_LEN": [ { "value": "4096", "value_src": "user", "resolve_type": "user", "format": "long", "usage": "all" } ],
         "Component_Name": [ { "value": "eclypse_test_axis_packetizer_0_0", "resolve_type": "user", "usage": "all" } ]
       },
       "model_parameters": {
         "DATA_WIDTH": [ { "value": "96", "resolve_type": "generated", "format": "long", "usage": "all" } ],
-        "PACKET_LEN": [ { "value": "16", "resolve_type": "generated", "format": "long", "usage": "all" } ]
+        "PACKET_LEN": [ { "value": "4096", "resolve_type": "generated", "format": "long", "usage": "all" } ]
       },
       "project_parameters": {
         "ARCHITECTURE": [ { "value": "zynq" } ],
