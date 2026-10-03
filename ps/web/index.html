@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>RF V/I Probe Diagnostics</title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+</head>
+
+<body>
+
+    <header class="top-bar">
+        <div>
+            <h1>RF V/I Probe Diagnostics</h1>
+            <p class="subtitle">
+                Zynq-7000 Measurement Interface
+            </p>
+        </div>
+
+        <div class="status-container">
+            <span class="status-label">System Status</span>
+
+            <span
+                id="systemStatus"
+                class="status simulation"
+            >
+                SIMULATION
+            </span>
+        </div>
+    </header>
+
+
+    <main class="dashboard">
+
+        <!-- Frequency Control -->
+        <section class="panel frequency-panel">
+
+            <div class="panel-header">
+                <h2>Operating Frequency</h2>
+            </div>
+
+            <div class="frequency-control">
+
+                <input
+                    id="frequencyInput"
+                    type="number"
+                    min="4"
+                    max="8"
+                    step="0.001"
+                    value="6.500"
+                >
+
+                <span class="unit">MHz</span>
+
+                <button id="setFrequencyButton">
+                    Set Frequency
+                </button>
+
+            </div>
+
+            <p
+                id="frequencyMessage"
+                class="message"
+            >
+                Valid range: 4.000 MHz - 8.000 MHz
+            </p>
+
+        </section>
+
+
+        <!-- Measurement Cards -->
+        <section class="measurement-grid">
+
+            <!-- Voltage -->
+            <article class="panel measurement-card">
+
+                <div class="panel-header">
+                    <h2>Voltage</h2>
+                </div>
+
+                <div class="measurement-row">
+
+                    <span class="measurement-label">
+                        Magnitude
+                    </span>
+
+                    <span
+                        id="voltageMagnitude"
+                        class="measurement-value"
+                    >
+                        --
+                    </span>
+
+                </div>
+
+                <div class="measurement-row">
+
+                    <span class="measurement-label">
+                        Phase
+                    </span>
+
+                    <span
+                        id="voltagePhase"
+                        class="measurement-value"
+                    >
+                        --
+                    </span>
+
+                </div>
+
+            </article>
+
+
+            <!-- Current -->
+            <article class="panel measurement-card">
+
+                <div class="panel-header">
+                    <h2>Current</h2>
+                </div>
+
+                <div class="measurement-row">
+
+                    <span class="measurement-label">
+                        Magnitude
+                    </span>
+
+                    <span
+                        id="currentMagnitude"
+                        class="measurement-value"
+                    >
+                        --
+                    </span>
+
+                </div>
+
+                <div class="measurement-row">
+
+                    <span class="measurement-label">
+                        Phase
+                    </span>
+
+                    <span
+                        id="currentPhase"
+                        class="measurement-value"
+                    >
+                        --
+                    </span>
+
+                </div>
+
+            </article>
+
+
+            <!-- Phase Difference -->
+            <article class="panel phase-card">
+
+                <div class="panel-header">
+                    <h2>Voltage / Current Phase Difference</h2>
+                </div>
+
+                <div
+                    id="phaseDifference"
+                    class="phase-value"
+                >
+                    --
+                </div>
+
+                <p class="phase-description">
+                    Δφ = φV - φI
+                </p>
+
+            </article>
+
+        </section>
+
+
+        <!-- Debug Information -->
+        <section class="panel">
+
+            <div class="panel-header">
+                <h2>Measurement Information</h2>
+            </div>
+
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Value</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>Operating Frequency</td>
+                        <td id="tableFrequency">--</td>
+                    </tr>
+
+                    <tr>
+                        <td>Voltage Magnitude</td>
+                        <td id="tableVoltageMagnitude">--</td>
+                    </tr>
+
+                    <tr>
+                        <td>Voltage Phase</td>
+                        <td id="tableVoltagePhase">--</td>
+                    </tr>
+
+                    <tr>
+                        <td>Current Magnitude</td>
+                        <td id="tableCurrentMagnitude">--</td>
+                    </tr>
+
+                    <tr>
+                        <td>Current Phase</td>
+                        <td id="tableCurrentPhase">--</td>
+                    </tr>
+
+                    <tr>
+                        <td>Phase Difference</td>
+                        <td id="tablePhaseDifference">--</td>
+                    </tr>
+
+                    <tr>
+                        <td>Sequence Number</td>
+                        <td id="tableSequence">--</td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+
+    <script src="app.js"></script>
+
+</body>
+
+</html>
