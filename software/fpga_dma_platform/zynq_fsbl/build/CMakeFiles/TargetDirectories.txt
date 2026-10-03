@@ -1,0 +1,3 @@
+C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/build/CMakeFiles/fsbl.elf.dir
+C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/build/CMakeFiles/edit_cache.dir
+C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/build/CMakeFiles/rebuild_cache.dir
