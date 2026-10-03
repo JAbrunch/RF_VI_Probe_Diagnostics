@@ -4,7 +4,31 @@
  * Frontend prototype.
  *
  * Current mode:
- *     Fake/simulated measurement data.
+ *     Fake/simulated single-channel measurement data.
+ *
+ * Current hardware format:
+ *     One DMA sample contains:
+ *
+ *         Bytes 0-5:
+ *             48-bit magnitude
+ *
+ *         Bytes 6-11:
+ *             48-bit phase
+ *
+ *     Total:
+ *         96 bits
+ *         12 bytes per sample
+ *
+ * Current PL output rate:
+ *     Approximately 100 kSps after
+ *     multistage decimation.
+ *
+ * Current ARM responsibilities:
+ *     Unpack the DMA data.
+ *     Convert the 48-bit values.
+ *     Apply ADC calibration.
+ *     Convert the results into
+ *     engineering quantities.
  *
  * Future mode:
  *     Measurements will come from the Zynq PS
@@ -19,76 +43,79 @@
 
 
 /*
- * Keep this structure close to the format
- * we eventually want from the Zynq PS.
+ * Keep structure close to the format
+ * eventually provided by the Zynq PS.
+ *
+ * Raw magnitude and phase are produced
+ * by the PL and transferred through DMA.
+ *
+ * ADC conversion and calibration are
+ * performed on the ARM.
+ *
+ * The browser should receive already
+ * converted/calibrated measurement data.
  */
 
 let measurement = {
+    sample_index: 48,
 
     frequency_hz: 6500000,
 
+    channel: "voltage",
+
+    dma: {
+        sample_size_bytes: 12,
+        magnitude_bits: 48,
+        phase_bits: 48,
+        sample_rate_sps: 100000
+    },
+
+    raw: {
+        magnitude_hex: "0x00D09DC1241E",
+        phase_hex: "0xB40F8773964"
+    },
+
+    adc: {
+        peak_raw_codes: 754.513,
+        peak_cal_codes: 817.915
+    },
+
     voltage: {
-        magnitude: 12.40,
-        phase_deg: 32.10
+        peak_mv: 99.843,
+        pp_mv: 199.686,
+        rms_mv: 70.600
     },
 
-    current: {
-        magnitude: 1.82,
-        phase_deg: 18.60
-    },
-
-    phase_difference_deg: 13.50,
-
-    sequence_number: 0,
+    phase_deg: -26.697,
 
     status: "simulation"
 };
 
 
 /*
- * Normalize a phase angle into:
- *
- *     (-180, 180]
+ * Update the system status display.
  */
 
-function normalizePhase(angleDeg)
+function renderStatus(status)
 {
-    while (angleDeg > 180)
-    {
-        angleDeg -= 360;
-    }
-
-    while (angleDeg <= -180)
-    {
-        angleDeg += 360;
-    }
-
-    return angleDeg;
-}
-
-
-/*
- * Calculate values that belong to the
- * application rather than the FPGA.
- */
-
-function calculateDerivedValues(data)
-{
-    data.phase_difference_deg =
-        normalizePhase(
-            data.voltage.phase_deg -
-            data.current.phase_deg
+    const statusElement =
+        document.getElementById(
+            "systemStatus"
         );
+
+
+    statusElement.textContent =
+        status.toUpperCase();
+
+
+    statusElement.className =
+        `status ${status}`;
 }
 
 
 /*
  * Update every display element using
  * one Measurement object.
- *
- * This is important because later it
- * does not matter whether data came
- * from fake values or the real Zynq.
  */
 
 function renderMeasurement(data)
@@ -97,48 +124,44 @@ function renderMeasurement(data)
         data.frequency_hz / 1e6;
 
 
-    document
-        .getElementById(
-            "voltageMagnitude"
-        )
-        .textContent =
-        `${data.voltage.magnitude.toFixed(3)} V`;
-
+    /*
+     * Main voltage measurement values
+     */
 
     document
         .getElementById(
-            "voltagePhase"
+            "vpeak"
         )
         .textContent =
-        `${data.voltage.phase_deg.toFixed(3)}°`;
+        `${data.voltage.peak_mv.toFixed(3)} mV`;
 
 
     document
         .getElementById(
-            "currentMagnitude"
+            "vpp"
         )
         .textContent =
-        `${data.current.magnitude.toFixed(3)} A`;
+        `${data.voltage.pp_mv.toFixed(3)} mV`;
 
 
     document
         .getElementById(
-            "currentPhase"
+            "vrms"
         )
         .textContent =
-        `${data.current.phase_deg.toFixed(3)}°`;
+        `${data.voltage.rms_mv.toFixed(3)} mV`;
 
 
     document
         .getElementById(
-            "phaseDifference"
+            "phase"
         )
         .textContent =
-        `${data.phase_difference_deg.toFixed(3)}°`;
+        `${data.phase_deg.toFixed(3)}°`;
 
 
     /*
-     * Update table
+     * Frequency
      */
 
     document
@@ -149,59 +172,100 @@ function renderMeasurement(data)
         `${frequencyMHz.toFixed(3)} MHz`;
 
 
-    document
-        .getElementById(
-            "tableVoltageMagnitude"
-        )
-        .textContent =
-        `${data.voltage.magnitude.toFixed(3)} V`;
-
+    /*
+     * Raw / debug values
+     */
 
     document
         .getElementById(
-            "tableVoltagePhase"
+            "sampleIndex"
         )
         .textContent =
-        `${data.voltage.phase_deg.toFixed(3)}°`;
+        data.sample_index;
 
 
     document
         .getElementById(
-            "tableCurrentMagnitude"
+            "magnitudeRaw"
         )
         .textContent =
-        `${data.current.magnitude.toFixed(3)} A`;
+        data.raw.magnitude_hex;
 
 
     document
         .getElementById(
-            "tableCurrentPhase"
+            "phaseRaw"
         )
         .textContent =
-        `${data.current.phase_deg.toFixed(3)}°`;
+        data.raw.phase_hex;
 
 
     document
         .getElementById(
-            "tablePhaseDifference"
+            "adcPeakRaw"
         )
         .textContent =
-        `${data.phase_difference_deg.toFixed(3)}°`;
+        `${data.adc.peak_raw_codes.toFixed(3)} codes`;
 
 
     document
         .getElementById(
-            "tableSequence"
+            "adcPeakCal"
         )
         .textContent =
-        data.sequence_number;
+        `${data.adc.peak_cal_codes.toFixed(3)} codes`;
+
+
+    /*
+     * DMA information
+     */
+
+    document
+        .getElementById(
+            "dmaSampleSize"
+        )
+        .textContent =
+        `${data.dma.sample_size_bytes} bytes`;
+
+
+    document
+        .getElementById(
+            "magnitudeWidth"
+        )
+        .textContent =
+        `${data.dma.magnitude_bits} bits`;
+
+
+    document
+        .getElementById(
+            "phaseWidth"
+        )
+        .textContent =
+        `${data.dma.phase_bits} bits`;
+
+
+    document
+        .getElementById(
+            "sampleRate"
+        )
+        .textContent =
+        `${(data.dma.sample_rate_sps / 1000).toFixed(0)} kSps`;
+
+
+    /*
+     * Status
+     */
+
+    renderStatus(
+        data.status
+    );
 }
 
 
 /*
  * Handle operating-frequency input.
  *
- * Eventually this function will POST
+ * Function will eventually POST
  * the frequency to the Zynq.
  */
 
@@ -264,44 +328,87 @@ function setFrequency()
 /*
  * Fake measurement generator.
  *
- * This gives us moving data so we can
- * develop the frontend before the FPGA
- * and Ethernet backend are connected.
+ * This simulates already-converted
+ * ARM measurement data.
+ *
+ * It does not attempt to reproduce
+ * the actual 48-bit fixed-point
+ * conversion performed by the Zynq.
+ *
+ * Real conversion and calibration
+ * remain responsibilities of the
+ * ARM C application.
  */
 
 function generateFakeMeasurement()
 {
-    measurement.sequence_number++;
+    measurement.sample_index++;
 
 
     /*
      * Produce small variations around
-     * nominal values.
+     * Josh's current measured values.
      */
 
-    measurement.voltage.magnitude =
-        12.4 +
-        (Math.random() - 0.5) * 0.10;
+    measurement.adc.peak_raw_codes =
+        754.513 +
+        (Math.random() - 0.5) * 4.0;
 
 
-    measurement.voltage.phase_deg =
-        32.1 +
-        (Math.random() - 0.5) * 1.0;
+    /*
+     * Preserve approximately the same
+     * calibration relationship seen in
+     * the current ARM output.
+     *
+     * This is only for GUI simulation.
+     */
+
+    const calibrationRatio =
+        817.915 / 754.513;
 
 
-    measurement.current.magnitude =
-        1.82 +
-        (Math.random() - 0.5) * 0.04;
+    measurement.adc.peak_cal_codes =
+        measurement.adc.peak_raw_codes *
+        calibrationRatio;
 
 
-    measurement.current.phase_deg =
-        18.6 +
-        (Math.random() - 0.5) * 1.0;
+    /*
+     * Preserve approximately the same
+     * voltage-per-code relationship
+     * seen in the current ARM output.
+     *
+     * This is only for GUI simulation.
+     *
+     * Real calibration will remain
+     * in the ARM C code.
+     */
+
+    const mvPerCode =
+        99.843 / 817.915;
 
 
-    calculateDerivedValues(
-        measurement
-    );
+    measurement.voltage.peak_mv =
+        measurement.adc.peak_cal_codes *
+        mvPerCode;
+
+
+    measurement.voltage.pp_mv =
+        measurement.voltage.peak_mv *
+        2.0;
+
+
+    measurement.voltage.rms_mv =
+        measurement.voltage.peak_mv /
+        Math.sqrt(2);
+
+
+    /*
+     * Simulate slight phase variation.
+     */
+
+    measurement.phase_deg =
+        -26.697 +
+        (Math.random() - 0.5) * 0.8;
 
 
     renderMeasurement(
@@ -325,12 +432,29 @@ document
 
 
 /*
- * Initial calculation/render.
+ * Allow the Enter key to submit
+ * the operating frequency.
  */
 
-calculateDerivedValues(
-    measurement
-);
+document
+    .getElementById(
+        "frequencyInput"
+    )
+    .addEventListener(
+        "keydown",
+        function(event)
+        {
+            if (event.key === "Enter")
+            {
+                setFrequency();
+            }
+        }
+    );
+
+
+/*
+ * Initial render.
+ */
 
 renderMeasurement(
     measurement
@@ -338,8 +462,14 @@ renderMeasurement(
 
 
 /*
- * Simulate a new FPGA measurement
+ * Simulate a new ARM measurement
  * approximately four times per second.
+ *
+ * The FPGA / DMA path operates at
+ * approximately 100 kSps.
+ *
+ * The browser does not need to redraw
+ * at the FPGA measurement rate.
  */
 
 setInterval(
