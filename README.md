@@ -132,7 +132,7 @@ A current startup synchronization issue has also been identified and characteriz
   - Peak-to-peak voltage
   - RMS voltage
   - Phase in degrees
-- Current processed sample rate is approximately 100 kSps after three cascaded 10× decimation stages
+- - Current processed sample rate is approximately 100 kSps
 - Current frontend prototype is implemented under `ps/web`
 - Frontend is currently tested using simulated measurement data
 - Web interface currently provides:
@@ -145,7 +145,7 @@ A current startup synchronization issue has also been identified and characteriz
   - Raw magnitude and phase debug values
   - ADC raw and calibrated debug values
   - Current DMA sample format and sample-rate information
-- Current channel is intentionally shown as pending until the second FPGA measurement path is integrated
+- The current-sensor channel is intentionally shown as pending until the second FPGA measurement path is integrated
 - Frontend is structured so simulated values can later be replaced by live PS data through an HTTP endpoint such as:
   - `GET /api/measurements`
 - Operating-frequency control is planned to use an HTTP request such as:
