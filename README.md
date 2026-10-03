@@ -114,6 +114,45 @@ The DSP chain currently uses a shared NCO so that I/Q generation remains coheren
 
 A current startup synchronization issue has also been identified and characterized: the AXI DMA S2MM interface can accept several stream beats before the receive transfer is armed, causing the first software-triggered capture to begin partway through a packet. The current test records 128 bytes of a 192-byte packet, matching the expected four-beat startup offset on the 128-bit DMA interface.
 
+### Processing-System Software and Web Interface
+
+- PS-side software development is being performed on the Zynq ARM Cortex-A9 using Vitis
+- Current ARM-side reference application is located under `software/dma_test`
+- Current DMA receive format for the validated single-channel path:
+  - 96 bits per processed sample
+  - Bytes 0–5: 48-bit magnitude
+  - Bytes 6–11: 48-bit phase
+- DMA receive data is stored in PS DDR and read by the ARM application
+- ARM-side unpacking of the 48-bit magnitude and phase values is implemented
+- ARM-side ADC conversion and factory calibration are implemented
+- Current calibrated single-channel output includes:
+  - ADC peak raw value
+  - ADC peak calibrated value
+  - Peak voltage
+  - Peak-to-peak voltage
+  - RMS voltage
+  - Phase in degrees
+- Current processed sample rate is approximately 100 kSps after three cascaded 10× decimation stages
+- Current frontend prototype is implemented under `ps/web`
+- Frontend is currently tested using simulated measurement data
+- Web interface currently provides:
+  - Operating-frequency entry with 4–8 MHz validation
+  - Voltage measurement display
+  - Peak voltage
+  - Peak-to-peak voltage
+  - RMS voltage
+  - Phase
+  - Raw magnitude and phase debug values
+  - ADC raw and calibrated debug values
+  - Current DMA sample format and sample-rate information
+- Current channel is intentionally shown as pending until the second FPGA measurement path is integrated
+- Frontend is structured so simulated values can later be replaced by live PS data through an HTTP endpoint such as:
+  - `GET /api/measurements`
+- Operating-frequency control is planned to use an HTTP request such as:
+  - `POST /api/frequency`
+- Final browser interface will remain separate from the FPGA DSP and ARM calibration logic
+- The ARM will provide already-converted/calibrated measurement values to the browser rather than exposing raw FPGA fixed-point processing directly
+
 ## Verification Approach
 
 The FPGA signal-processing chain is being validated stage-by-stage using:
