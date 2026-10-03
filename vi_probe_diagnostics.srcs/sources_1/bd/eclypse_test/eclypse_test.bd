@@ -1391,7 +1391,22 @@
           "kCDCEFreqSel": {
             "value": "3"
           },
+          "kCh1HgAddCoefStatic": {
+            "value": "0x00000"
+          },
+          "kCh1HgMultCoefStatic": {
+            "value": "0x10000"
+          },
+          "kCh2HgAddCoefStatic": {
+            "value": "0x00000"
+          },
+          "kCh2HgMultCoefStatic": {
+            "value": "0x10000"
+          },
           "kExtCalibEn": {
+            "value": "false"
+          },
+          "kExtCmdInterfaceEn": {
             "value": "false"
           }
         }
@@ -1455,7 +1470,7 @@
         "has_run_ip_tcl": "true",
         "parameters": {
           "C_DATA_DEPTH": {
-            "value": "8192"
+            "value": "1024"
           },
           "C_MONITOR_TYPE": {
             "value": "Native"
@@ -1464,10 +1479,13 @@
             "value": "3"
           },
           "C_PROBE0_WIDTH": {
+            "value": "14"
+          },
+          "C_PROBE11_WIDTH": {
             "value": "1"
           },
           "C_PROBE1_WIDTH": {
-            "value": "1"
+            "value": "14"
           },
           "C_PROBE2_WIDTH": {
             "value": "1"
@@ -1485,6 +1503,9 @@
             "value": "1"
           },
           "C_PROBE8_WIDTH": {
+            "value": "1"
+          },
+          "C_PROBE9_WIDTH": {
             "value": "1"
           }
         }
@@ -3119,8 +3140,7 @@
       "axis_packetizer_0_m_axis_tlast": {
         "ports": [
           "axis_packetizer_0/m_axis_tlast",
-          "axis_data_fifo_0/s_axis_tlast",
-          "ADC_ILA/probe0"
+          "axis_data_fifo_0/s_axis_tlast"
         ]
       },
       "axis_packetizer_0_m_axis_tvalid": {
@@ -3132,8 +3152,7 @@
       "axis_packetizer_0_s_axis_tready": {
         "ports": [
           "axis_packetizer_0/s_axis_tready",
-          "cordic_0/m_axis_dout_tready",
-          "ADC_ILA/probe2"
+          "cordic_0/m_axis_dout_tready"
         ]
       },
       "axis_wrapper_0_m_axis_tdata": {
@@ -3148,16 +3167,24 @@
           "fir_compiler_0/s_axis_data_tvalid"
         ]
       },
+      "channel_unpacker_0_current_channel": {
+        "ports": [
+          "channel_unpacker_0/current_channel",
+          "ADC_ILA/probe1"
+        ]
+      },
       "channel_unpacker_0_sample_valid": {
         "ports": [
           "channel_unpacker_0/sample_valid",
-          "iq_mixer_0/adc_valid"
+          "iq_mixer_0/adc_valid",
+          "ADC_ILA/probe2"
         ]
       },
       "channel_unpacker_0_voltage_channel": {
         "ports": [
           "channel_unpacker_0/voltage_channel",
-          "iq_mixer_0/adc_sample"
+          "iq_mixer_0/adc_sample",
+          "ADC_ILA/probe0"
         ]
       },
       "cordic_0_m_axis_dout_tdata": {
@@ -3169,8 +3196,7 @@
       "cordic_0_m_axis_dout_tvalid": {
         "ports": [
           "cordic_0/m_axis_dout_tvalid",
-          "axis_packetizer_0/s_axis_tvalid",
-          "ADC_ILA/probe1"
+          "axis_packetizer_0/s_axis_tvalid"
         ]
       },
       "cordic_0_s_axis_cartesian_tready": {
