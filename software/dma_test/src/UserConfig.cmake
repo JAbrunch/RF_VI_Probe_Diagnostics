@@ -30,6 +30,10 @@ set(USER_INCLUDE_DIRECTORIES
 )
 set(USER_COMPILE_SOURCES
 "main.c"
+"dds_control.c"
+"dma_capture.c"
+"dsp_processing.c"
+"zmod_calibration.c"
 )
 
 # -----------------------------------------

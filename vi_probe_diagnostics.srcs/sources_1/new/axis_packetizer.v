@@ -33,16 +33,20 @@
 
 module axis_packetizer #(
     parameter DATA_WIDTH  = 96,
-    parameter PACKET_LEN  = 16
+    parameter PACKET_LEN  = 4096
 )(
     input  wire                  clk,
     input  wire                  resetn,
 
-    input  wire [DATA_WIDTH-1:0] s_axis_tdata,
-    input  wire                  s_axis_tvalid,
-    output wire                  s_axis_tready,
+    input  wire [DATA_WIDTH-1:0] s_axis_v_tdata,
+    input  wire                  s_axis_v_tvalid,
+    output wire                  s_axis_v_tready,
 
-    output wire [DATA_WIDTH-1:0] m_axis_tdata,
+    input  wire [DATA_WIDTH-1:0] s_axis_i_tdata,
+    input  wire                  s_axis_i_tvalid,
+    output wire                  s_axis_i_tready,
+    
+    output wire [DATA_WIDTH*2-1:0] m_axis_tdata,
     output wire                  m_axis_tvalid,
     input  wire                  m_axis_tready,
     output wire                  m_axis_tlast
@@ -54,7 +58,7 @@ module axis_packetizer #(
         if (!resetn) counter <= 0;
         
         else begin
-            if (s_axis_tvalid && s_axis_tready) begin
+            if (s_axis_v_tvalid && s_axis_v_tready && s_axis_i_tvalid && s_axis_i_tready) begin
                 if (counter == PACKET_LEN - 1) 
                     counter <= 0;
                 else 
@@ -63,9 +67,10 @@ module axis_packetizer #(
         end
     end
     
-    assign m_axis_tdata = s_axis_tdata;
-    assign m_axis_tvalid = s_axis_tvalid;
-    assign s_axis_tready = m_axis_tready;
-    assign m_axis_tlast = (counter == (PACKET_LEN-1) && s_axis_tvalid == 1'd1) ? 1 : 0;
+    assign m_axis_tdata = {s_axis_v_tdata, s_axis_i_tdata};
+    assign m_axis_tvalid = s_axis_v_tvalid && s_axis_i_tvalid;
+    assign s_axis_v_tready = m_axis_tready && s_axis_i_tvalid;
+    assign s_axis_i_tready = m_axis_tready && s_axis_v_tvalid;
+    assign m_axis_tlast = (counter == (PACKET_LEN-1) && s_axis_v_tvalid == 1'd1 && s_axis_i_tvalid == 1'd1) ? 1 : 0;
 
 endmodule
