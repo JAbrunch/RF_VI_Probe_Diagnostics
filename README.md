@@ -16,34 +16,28 @@ The system is being developed as a two-channel RF measurement platform for simul
 ## Current FPGA Signal Chain
 
 ```text
-Zmod ADC
-   ↓
-Channel Unpacking
-   ↓
-Shared DDS / NCO
-   ↓
-I/Q Mixer
-   ↓
-Low-Pass FIR
-   ↓
-Decimate by 10
-   ↓
-CORDIC Magnitude / Phase
-   ↓
-AXI Stream Packetizer
-   ↓
-Asynchronous AXI Stream FIFO
-   ↓
-96-bit → 128-bit AXI Stream Width Conversion
-   ↓
-AXI DMA
-   ↓
-Zynq PS DDR
-   ↓
-ARM Processing System
+Zmod ADC CH1 Voltage ─→ I/Q Mixer ─→ FIR /10 ─→ FIR /10 ─→ FIR /10 ─→ CORDIC ─┐
+                                                                               ├→ AXI Stream Packetizer
+Zmod ADC CH2 Current ─→ I/Q Mixer ─→ FIR /10 ─→ FIR /10 ─→ FIR /10 ─→ CORDIC ─┘
+                                      ↑
+                               Shared DDS / NCO
+                                         ↓
+                              192-bit V/I Record
+                                         ↓
+                          Asynchronous AXI Stream FIFO
+                                         ↓
+                     192-bit → 128-bit Width Conversion
+                                         ↓
+                                     AXI DMA
+                                         ↓
+                                    PS DDR
+                                         ↓
+                               ARM Processing System
 ```
 
-The DSP chain currently uses a shared NCO so that I/Q generation remains coherent between measurement channels.
+The voltage and current channels use a shared DDS/NCO so that digital downconversion remains coherent between channels.
+
+The three-stage FIR chain provides a total decimation factor of 1000, reducing the processed sample rate from 100 MS/s to approximately 100 kS/s per channel.
 
 ## Current Status
 
@@ -58,107 +52,220 @@ The DSP chain currently uses a shared NCO so that I/Q generation remains coheren
 
 ### Digital Downconversion
 
-- Shared DDS/NCO integrated
-- Signed I/Q mixer implemented
-- Mixer verified against MATLAB golden vectors
-  - 4,000 / 4,000 samples matched in behavioral simulation
+- Shared DDS/NCO integrated for both channels
+- DDS phase increment is programmable at runtime from the ARM processor
+- Supported operating-frequency range currently targets 4–8 MHz
+- Signed I/Q mixers implemented for voltage and current channels
+- Mixer operation previously verified against MATLAB golden vectors
 
 ### FIR Filtering and Decimation
 
-- 67-tap low-pass FIR integrated using Vivado FIR Compiler
-- FIR configured for decimation by 10
-- FIR coefficient quantization verified against generated Vivado coefficient data
-- FIR verified against a bit-true MATLAB model
-  - 4,000 / 4,000 samples matched in behavioral simulation
-- FIR verified on implemented FPGA hardware using ILA capture
-  - 914 / 914 comparable samples matched exactly
-  - Maximum integer error: 0
+- Three cascaded FIR stages implemented per channel
+- Each FIR stage performs decimation by 10
+- Total decimation factor: 1000
+- Final processed sample rate: approximately 100 kS/s
+- Voltage and current FIR chains use matched configurations and latency
+- FIR coefficient quantization and FPGA behavior previously verified against MATLAB and ILA captures
 
 ### Magnitude and Phase Extraction
 
-- Vivado CORDIC integrated in Translate/vectoring mode
-- 46-bit signed I/Q data converted to 48-bit magnitude and phase outputs
-- CORDIC verified against MATLAB reference calculations
-- Hardware output demonstrated near bit-exact agreement with MATLAB
-  - Magnitude error below approximately 1 output code
-  - Phase error on the order of CORDIC output quantization
+- Vivado CORDIC blocks integrated in Translate/vectoring mode
+- Separate CORDIC processing for voltage and current channels
+- Each channel produces:
+  - 48-bit magnitude
+  - 48-bit phase
+- Each processed channel record is therefore 96 bits
+- Voltage and current records are combined into a 192-bit AXI Stream word
+
+CORDIC behavior has been verified against MATLAB reference calculations with near bit-exact agreement.
+
+### Voltage / Current Phase Alignment
+
+Relative voltage-current phase preservation is a primary system requirement.
+
+Same-signal testing across both Zmod ADC channels identified a deterministic channel-to-channel phase offset corresponding to approximately:
+
+```text
+9.93 ns
+```
+
+The measured phase offset scales linearly with frequency:
+
+```text
+4 MHz → approximately 14.3°
+5 MHz → approximately 17.9°
+6 MHz → approximately 21.4°
+8 MHz → approximately 28.6°
+```
+
+This behavior is consistent with approximately one 100 MHz sample period of relative channel delay.
+
+ARM software applies a frequency-dependent correction to the measured voltage-current phase difference:
+
+```text
+corrected phase =
+raw V-I phase - channel skew correction
+```
+
+Same-signal testing at 6 MHz has produced corrected V-I phase measurements near 0°.
 
 ### AXI Stream Packetization and Clock-Domain Crossing
 
-- Custom AXI Stream packetizer implemented
-- Packet length currently configured for 16 processed samples
-- Packetizer verified under:
-  - Normal transfers
-  - TVALID gaps
-  - TREADY backpressure
-  - Mid-packet stalls
-  - TLAST stalls
-- Asynchronous AXI4-Stream FIFO integrated between:
-  - ADC DCO clock domain
-  - Zynq PS FCLK0 clock domain
-- FIFO hardware behavior verified using ILA
-- Packet data and TLAST preservation verified across the clock-domain crossing
+- Custom dual-channel AXI Stream packetizer implemented
+- Each record contains:
+  - 96-bit voltage CORDIC output
+  - 96-bit current CORDIC output
+- Combined record width: 192 bits
+- Packet length currently configured for 4096 voltage/current sample pairs
+- Asynchronous AXI4-Stream FIFO provides clock-domain crossing between:
+  - ADC DCO / DSP clock domain
+  - Zynq PS FCLK0 / DMA clock domain
+- AXI Stream Data Width Converter converts:
+  - 192-bit DSP records
+  - to 128-bit DMA stream beats
+- Packet data and TLAST behavior have been verified through the FPGA datapath
 
 ### DMA and Processing-System Interface
 
-- AXI4-Stream Data Width Converter integrated
-  - 96-bit DSP stream converted to 128-bit DMA stream
 - AXI DMA configured for S2MM transfers into PS DDR
 - DMA control path implemented through PS M_AXI_GP0
 - DMA DDR write path implemented through PS S_AXI_HP0
-- Bare-metal Vitis application created for `ps7_cortexa9_0`
-- AXI DMA initialization verified from the ARM processor
-- S2MM transfer and DDR readback verified
-- ARM-side cache invalidation implemented before reading DMA receive data
-- UART output from the ARM verified at 115200 baud
+- Bare-metal Vitis application runs on `ps7_cortexa9_0`
+- ARM-side DMA initialization and DDR readback verified
+- Current capture size:
 
-A current startup synchronization issue has also been identified and characterized: the AXI DMA S2MM interface can accept several stream beats before the receive transfer is armed, causing the first software-triggered capture to begin partway through a packet. The current test records 128 bytes of a 192-byte packet, matching the expected four-beat startup offset on the 128-bit DMA interface.
+```text
+4096 records × 24 bytes = 98,304 bytes
+```
+
+- Full 98,304-byte DMA transfers have been successfully completed
+- ARM software decodes the packed voltage and current CORDIC records
+- Cache maintenance is performed around DMA receive buffers
+
+### Runtime DDS Frequency Control
+
+The DDS phase increment is no longer fixed at synthesis time.
+
+A custom AXI Stream configuration bridge accepts a 32-bit phase increment value from AXI GPIO and sends it to the DDS configuration interface.
+
+The ARM can therefore change the operating frequency without regenerating the FPGA bitstream.
+
+For the current 28-bit DDS phase accumulator:
+
+```text
+PINC = round(frequency / 100 MHz × 2^28)
+```
+
+Example values:
+
+```text
+4 MHz → 0x00A3D70A
+5 MHz → 0x00CCCCCD
+6 MHz → 0x00F5C28F
+7 MHz → 0x011EB852
+8 MHz → 0x0147AE14
+```
+
+UART-based runtime frequency entry is currently being used for development. The final system will allow the operating frequency to be controlled through the host interface.
+
+### Zmod Factory Calibration
+
+Factory ADC calibration coefficients are read from the Zmod Digitizer through the Zynq PS I2C interface.
+
+Calibration is applied in ARM software after FPGA signal processing.
+
+Testing with the same approximately 200 mVpp input applied to both channels produced closely matched calibrated voltage measurements.
+
+## ARM Software Structure
+
+The bare-metal software has been separated into functional modules:
+
+```text
+main.c
+app_config.h
+dds_control.c / .h
+dma_capture.c / .h
+dsp_processing.c / .h
+zmod_calibration.c / .h
+```
+
+Responsibilities include:
+
+- DDS frequency configuration
+- AXI DMA control
+- CORDIC data unpacking
+- voltage/current calibration
+- relative phase calculation
+- channel-skew correction
+- Zmod factory calibration access
 
 ## Verification Approach
 
 The FPGA signal-processing chain is being validated stage-by-stage using:
 
 - MATLAB bit-true reference models
-- Generated test vectors
-- Behavioral simulation
+- generated test vectors
+- behavioral simulation
 - Vivado Integrated Logic Analyzer captures
-- Hardware/software comparison scripts
-- ARM-side DDR readback through AXI DMA
+- hardware/software comparison scripts
+- ARM-side DDR readback
+- same-signal dual-channel phase testing
+- frequency sweeps across the 4–8 MHz operating range
 
 Validation scripts, test vectors, hardware captures, and analysis results are maintained in the repository.
 
 ## Current Development Focus
 
-- Resolve DMA / AXI Stream packet-boundary synchronization
-- Complete clean 192-byte packet transfers into PS DDR
-- Expand the FIR/DSP datapath to process both voltage and current channels simultaneously
-- Maintain matched processing latency between voltage and current paths
-- Decode magnitude and phase measurements in ARM software
-- Implement continuous or buffered DMA acquisition
-- Add voltage/current calibration
-- Implement Ethernet communication to the host PC
-- Integrate and calibrate the physical voltage and current sensors
+- Convert DMA acquisition from one-shot capture behavior to continuous buffered acquisition
+- Implement ping-pong or ring-buffered DDR storage
+- Maintain a continuously updated set of recent voltage/current measurements
+- Support live phase-difference visualization
+- Integrate Ethernet communication and host-side web interface
+- Allow operating frequency to be changed through the host GUI
+- Continue characterization of voltage and current sensor hardware
+- Integrate and calibrate the physical capacitive voltage sensor and Rogowski current sensor
 
-## Final System Goal
+## Planned Continuous Acquisition Architecture
 
 ```text
 RF Voltage Sensor ──┐
                     ├── Zmod ADC
 RF Current Sensor ──┘
                          ↓
-                 FPGA DSP Processing
+                  FPGA DDC / Filtering
                          ↓
-                 Magnitude / Phase
+                Magnitude / Phase CORDIC
+                         ↓
+                  AXI Stream FIFO
                          ↓
                       AXI DMA
                          ↓
-                       DDR
+                DDR Ping-Pong / Ring Buffer
                          ↓
                     ARM / Zynq PS
                          ↓
+                 Calibration / Phase
+                         ↓
                       Ethernet
                          ↓
-                     Host PC
+                 Host Web Interface
+                         ↓
+             Live Voltage / Current / Phase
 ```
 
-The final system will provide synchronized voltage and current measurements for approximately 4–8 MHz RF signals, with relative phase preservation as a primary design requirement.
+The FPGA and DMA acquisition path will operate continuously. The ARM processor will maintain the newest processed measurements in memory while the host GUI periodically retrieves data for live visualization.
+
+## Final System Goal
+
+The final system will provide synchronized voltage and current measurements for approximately 4–8 MHz RF signals with:
+
+- simultaneous voltage and current acquisition
+- coherent digital downconversion
+- calibrated magnitude measurements
+- corrected relative voltage-current phase
+- runtime-selectable operating frequency
+- continuous acquisition
+- Ethernet communication
+- live host-side visualization
+
+Preservation and characterization of relative voltage-current phase is a primary design requirement.
