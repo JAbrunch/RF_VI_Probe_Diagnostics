@@ -11,8 +11,16 @@
 
 static XAxiDma AxiDma;
 
-static u8 RxBuffer[RX_LENGTH]
+static u8 RxBufferA[RX_LENGTH]
     __attribute__((aligned(64)));
+
+static u8 RxBufferB[RX_LENGTH]
+    __attribute__((aligned(64)));
+
+static u8 *active_dma_buffer;
+
+static u8 *latest_completed_buffer;
+
 
 static void print_dma_status(void)
 {
@@ -36,6 +44,9 @@ int dma_capture_init(void)
 {
     XAxiDma_Config *CfgPtr;
     int Status;
+
+    active_dma_buffer = RxBufferA;
+    latest_completed_buffer = NULL;
 
     CfgPtr =
         XAxiDma_LookupConfig(
@@ -67,28 +78,19 @@ int dma_capture_init(void)
     return XST_SUCCESS;
 }
 
-int dma_capture_packet(void)
+int dma_capture_start(void)
 {
     int Status;
-    u32 timeout;
-    u32 actual_length;
-
-    stream_gate_set(0);
-
-    for (u32 i = 0; i < RX_LENGTH; i++)
-    {
-        RxBuffer[i] = 0xAA;
-    }
 
     Xil_DCacheFlushRange(
-        (INTPTR)RxBuffer,
+        (INTPTR)active_dma_buffer,
         RX_LENGTH
     );
 
     Status =
         XAxiDma_SimpleTransfer(
             &AxiDma,
-            (UINTPTR)RxBuffer,
+            (UINTPTR)active_dma_buffer,
             RX_LENGTH,
             XAXIDMA_DEVICE_TO_DMA
         );
@@ -102,11 +104,18 @@ int dma_capture_packet(void)
 
     xil_printf("S2MM transfer armed.\r\n");
 
-    stream_gate_set(1);
-    xil_printf("AXIS gate opened.\r\n");
+    return XST_SUCCESS;
+
+}
+
+int dma_capture_service(void)
+{
+
+    int Status;
+    u32 timeout;
 
     timeout = DMA_TIMEOUT;
-
+    
     while (
         XAxiDma_Busy(
             &AxiDma,
@@ -118,8 +127,6 @@ int dma_capture_packet(void)
         timeout--;
     }
 
-    stream_gate_set(0);
-
     if (timeout == 0)
     {
         xil_printf("ERROR: DMA timeout.\r\n");
@@ -127,25 +134,43 @@ int dma_capture_packet(void)
         return XST_FAILURE;
     }
 
-    actual_length =
-        Xil_In32(
-            XPAR_AXI_DMA_0_BASEADDR + 0x58
-        );
-
-    xil_printf(
-        "DMA transfer complete: %d bytes\r\n",
-        actual_length
-    );
-
     Xil_DCacheInvalidateRange(
-        (INTPTR)RxBuffer,
+        (INTPTR)active_dma_buffer,
         RX_LENGTH
     );
 
+    latest_completed_buffer = active_dma_buffer;
+
+    if (active_dma_buffer == RxBufferA){
+        active_dma_buffer = RxBufferB;
+    } else active_dma_buffer = RxBufferA;
+
+    Xil_DCacheFlushRange(
+        (INTPTR)active_dma_buffer,
+        RX_LENGTH
+    );
+
+    Status =
+        XAxiDma_SimpleTransfer(
+            &AxiDma,
+            (UINTPTR)active_dma_buffer,
+            RX_LENGTH,
+            XAXIDMA_DEVICE_TO_DMA
+        );
+
+    if (Status != XST_SUCCESS)
+    {
+        xil_printf("ERROR: S2MM failed to arm.\r\n");
+        print_dma_status();
+        return XST_FAILURE;
+    }
+
     return XST_SUCCESS;
+
 }
+
 
 const u8 *dma_capture_buffer(void)
 {
-    return RxBuffer;
+    return latest_completed_buffer;
 }

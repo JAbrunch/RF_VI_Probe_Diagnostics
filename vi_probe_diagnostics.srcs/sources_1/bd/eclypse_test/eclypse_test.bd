@@ -4167,12 +4167,6 @@
           "dds_pinc_bridge_0/pinc"
         ]
       },
-      "stream_enable_gpio_io_o": {
-        "ports": [
-          "stream_enable/gpio_io_o",
-          "axis_gate_0/stream_enable"
-        ]
-      },
       "util_vector_logic_0_Res": {
         "ports": [
           "util_vector_logic_0/Res",
@@ -4185,7 +4179,8 @@
           "ZmodDigitizerControl_0/sEnableAcquisition",
           "proc_sys_reset_1/dcm_locked",
           "proc_sys_reset_0/dcm_locked",
-          "dds_compiler_0/m_axis_data_tready"
+          "dds_compiler_0/m_axis_data_tready",
+          "axis_gate_0/stream_enable"
         ]
       },
       "xlconstant_1_dout": {
