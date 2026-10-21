@@ -45,7 +45,8 @@
       "fir_compiler_4": "",
       "fir_compiler_5": "",
       "current_cordic": "",
-      "dds_pinc_bridge_0": ""
+      "dds_pinc_bridge_0": "",
+      "xlconcat_0": ""
     },
     "interface_ports": {
       "CDCE_IIC": {
@@ -449,6 +450,9 @@
           "PCW_EN_EMIO_I2C1": {
             "value": "0"
           },
+          "PCW_EN_EMIO_TTC0": {
+            "value": "1"
+          },
           "PCW_EN_EMIO_UART0": {
             "value": "0"
           },
@@ -465,6 +469,9 @@
             "value": "1"
           },
           "PCW_EN_SDIO0": {
+            "value": "1"
+          },
+          "PCW_EN_TTC0": {
             "value": "1"
           },
           "PCW_EN_UART0": {
@@ -505,6 +512,9 @@
           },
           "PCW_I2C_RESET_SELECT": {
             "value": "Share reset pin"
+          },
+          "PCW_IRQ_F2P_INTR": {
+            "value": "1"
           },
           "PCW_MIO_0_IOTYPE": {
             "value": "LVCMOS 3.3V"
@@ -1061,6 +1071,15 @@
           "PCW_SINGLE_QSPI_DATA_MODE": {
             "value": "x4"
           },
+          "PCW_TTC0_PERIPHERAL_ENABLE": {
+            "value": "1"
+          },
+          "PCW_TTC0_TTC0_IO": {
+            "value": "EMIO"
+          },
+          "PCW_TTC_PERIPHERAL_FREQMHZ": {
+            "value": "50"
+          },
           "PCW_UART0_GRP_FULL_ENABLE": {
             "value": "0"
           },
@@ -1237,6 +1256,9 @@
           },
           "PCW_USB_RESET_SELECT": {
             "value": "Share reset pin"
+          },
+          "PCW_USE_FABRIC_INTERRUPT": {
+            "value": "1"
           },
           "PCW_USE_M_AXI_GP0": {
             "value": "1"
@@ -3521,6 +3543,14 @@
             }
           }
         }
+      },
+      "xlconcat_0": {
+        "vlnv": "xilinx.com:ip:xlconcat:2.1",
+        "ip_revision": "7",
+        "xci_name": "eclypse_test_xlconcat_0_0",
+        "xci_path": "ip\\eclypse_test_xlconcat_0_0\\eclypse_test_xlconcat_0_0.xci",
+        "inst_hier_path": "xlconcat_0",
+        "has_run_ip_tcl": "true"
       }
     },
     "interface_nets": {
@@ -3686,6 +3716,12 @@
         "ports": [
           "ZmodDigitizerControl_0/sZmodDcoPLL_Lock",
           "STATUS_ILA/probe8"
+        ]
+      },
+      "axi_dma_0_s2mm_introut": {
+        "ports": [
+          "axi_dma_0/s2mm_introut",
+          "xlconcat_0/In0"
         ]
       },
       "axi_dma_0_s_axis_s2mm_tready": {
@@ -4171,6 +4207,12 @@
         "ports": [
           "util_vector_logic_0/Res",
           "ZmodDigitizerControl_0/aCG_PLL_Lock"
+        ]
+      },
+      "xlconcat_0_dout": {
+        "ports": [
+          "xlconcat_0/dout",
+          "processing_system7_0/IRQ_F2P"
         ]
       },
       "xlconstant_0_dout": {

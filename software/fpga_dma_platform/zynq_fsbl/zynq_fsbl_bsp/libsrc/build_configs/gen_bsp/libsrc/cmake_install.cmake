@@ -109,6 +109,11 @@ endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
+  include("C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/ttcps/src/cmake_install.cmake")
+endif()
+
+if(NOT CMAKE_INSTALL_LOCAL_ONLY)
+  # Include the install script for the subdirectory.
   include("C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/uartps/src/cmake_install.cmake")
 endif()
 
@@ -124,13 +129,13 @@ endif()
 
 if(CMAKE_INSTALL_COMPONENT STREQUAL "Unspecified" OR NOT CMAKE_INSTALL_COMPONENT)
   list(APPEND CMAKE_ABSOLUTE_DESTINATION_FILES
-   "C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/include/../include")
+   "C:\Users\brunch\eclypse_test_project\software\fpga_dma_platform\zynq_fsbl\zynq_fsbl_bsp\include/../include")
   if(CMAKE_WARN_ON_ABSOLUTE_INSTALL_DESTINATION)
     message(WARNING "ABSOLUTE path INSTALL DESTINATION : ${CMAKE_ABSOLUTE_DESTINATION_FILES}")
   endif()
   if(CMAKE_ERROR_ON_ABSOLUTE_INSTALL_DESTINATION)
     message(FATAL_ERROR "ABSOLUTE path INSTALL DESTINATION forbidden (by caller): ${CMAKE_ABSOLUTE_DESTINATION_FILES}")
   endif()
-  file(INSTALL DESTINATION "C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/include/.." TYPE DIRECTORY MESSAGE_LAZY FILES "C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/include")
+  file(INSTALL DESTINATION "C:\Users\brunch\eclypse_test_project\software\fpga_dma_platform\zynq_fsbl\zynq_fsbl_bsp\include/.." TYPE DIRECTORY MESSAGE_LAZY FILES "C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/include")
 endif()
 

@@ -108,6 +108,13 @@ C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_f
 C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/sdps/src/CMakeFiles/install.dir
 C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/sdps/src/CMakeFiles/install/local.dir
 C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/sdps/src/CMakeFiles/install/strip.dir
+C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/ttcps/src/CMakeFiles/ttcps.dir
+C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/ttcps/src/CMakeFiles/edit_cache.dir
+C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/ttcps/src/CMakeFiles/rebuild_cache.dir
+C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/ttcps/src/CMakeFiles/list_install_components.dir
+C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/ttcps/src/CMakeFiles/install.dir
+C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/ttcps/src/CMakeFiles/install/local.dir
+C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/ttcps/src/CMakeFiles/install/strip.dir
 C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/uartps/src/CMakeFiles/uartps.dir
 C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/uartps/src/CMakeFiles/edit_cache.dir
 C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/uartps/src/CMakeFiles/rebuild_cache.dir
@@ -197,6 +204,12 @@ C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_f
 C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/xiltimer/src/core/default_timer/CMakeFiles/install.dir
 C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/xiltimer/src/core/default_timer/CMakeFiles/install/local.dir
 C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/xiltimer/src/core/default_timer/CMakeFiles/install/strip.dir
+C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/xiltimer/src/core/scutimer/CMakeFiles/edit_cache.dir
+C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/xiltimer/src/core/scutimer/CMakeFiles/rebuild_cache.dir
+C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/xiltimer/src/core/scutimer/CMakeFiles/list_install_components.dir
+C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/xiltimer/src/core/scutimer/CMakeFiles/install.dir
+C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/xiltimer/src/core/scutimer/CMakeFiles/install/local.dir
+C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/xiltimer/src/core/scutimer/CMakeFiles/install/strip.dir
 C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/xilffs/src/CMakeFiles/xilffs.dir
 C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/xilffs/src/CMakeFiles/edit_cache.dir
 C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/zynq_fsbl/zynq_fsbl_bsp/libsrc/build_configs/gen_bsp/libsrc/xilffs/src/CMakeFiles/rebuild_cache.dir

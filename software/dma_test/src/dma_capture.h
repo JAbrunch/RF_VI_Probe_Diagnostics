@@ -5,7 +5,10 @@
 
 int dma_capture_init(void);
 int dma_capture_start(void);
-int dma_capture_service(void);
-const u8 *dma_capture_buffer(void);
+int dma_capture_stop(void);
+
+const u8 *dma_capture_take_buffer(void);
+
+int dma_capture_has_error(void);
 
 #endif

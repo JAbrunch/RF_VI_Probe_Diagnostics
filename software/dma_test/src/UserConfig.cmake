@@ -34,6 +34,7 @@ set(USER_COMPILE_SOURCES
 "dma_capture.c"
 "dsp_processing.c"
 "zmod_calibration.c"
+"interrupts.c"
 )
 
 # -----------------------------------------

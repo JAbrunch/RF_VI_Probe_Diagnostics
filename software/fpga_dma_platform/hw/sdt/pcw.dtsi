@@ -23,7 +23,7 @@
 		processing_system7_0: processing_system7@0 {
 			xlnx,pcw-act-enet0-peripheral-freqmhz = <125>;
 			xlnx,pcw-nor-grp-sram-cs1-io = "<Select>";
-			xlnx,num-f2p-intr-inputs = <1>;
+			xlnx,num-f2p-intr-inputs = <2>;
 			reg = <0x00000000 0x40000000>;
 			xlnx,pcw-mio-18-direction = "out";
 			xlnx,pcw-nand-cycles-t-ar = <1>;
@@ -59,7 +59,7 @@
 			xlnx,pcw-uiparam-ddr-clock-stop-en = <0>;
 			xlnx,pcw-ftm-cti-out1 = "DISABLED";
 			xlnx,pcw-mio-28-direction = "inout";
-			xlnx,pcw-en-ttc0 = <0>;
+			xlnx,pcw-en-ttc0 = <1>;
 			xlnx,pcw-ftm-cti-out2 = "DISABLED";
 			xlnx,pcw-mio-11-pullup = "disabled";
 			xlnx,pcw-en-ttc1 = <0>;
@@ -96,7 +96,7 @@
 			xlnx,pcw-nor-sram-cs0-we-time = <0>;
 			xlnx,pcw-uiparam-ddr-speed-bin = "DDR3_1066F";
 			xlnx,pcw-ddr-port3-hpr-enable = <0>;
-			xlnx,pcw-irq-f2p-intr = <0>;
+			xlnx,pcw-irq-f2p-intr = <1>;
 			xlnx,pcw-trace-peripheral-enable = <0>;
 			xlnx,pcw-enet0-grp-mdio-io = "MIO , 52 , .. , 53";
 			xlnx,pcw-mio-15-iotype = "LVCMOS , 3.3V";
@@ -428,7 +428,7 @@
 			xlnx,pcw-s-axi-acp-freqmhz = <10>;
 			xlnx,pcw-fclk1-peripheral-divisor0 = <1>;
 			xlnx,pcw-fclk1-peripheral-divisor1 = <1>;
-			xlnx,pcw-ttc0-ttc0-io = "<Select>";
+			xlnx,pcw-ttc0-ttc0-io = "EMIO";
 			xlnx,pcw-spi1-grp-ss2-io = "<Select>";
 			xlnx,pcw-ttc1-clk2-peripheral-clksrc = "CPU_1X";
 			xlnx,pcw-sd0-grp-wp-io = "<Select>";
@@ -484,7 +484,7 @@
 			xlnx,pcw-uiparam-ddr-dq-0-length-mm = <0x1f04550>;
 			xlnx,pcw-mio-27-slew = "fast";
 			xlnx,pcw-smc-peripheral-freqmhz = <100>;
-			xlnx,pcw-num-f2p-intr-inputs = <1>;
+			xlnx,pcw-num-f2p-intr-inputs = <2>;
 			xlnx,pcw-wdt-wdt-io = "<Select>";
 			xlnx,pcw-uiparam-ddr-dq-0-propogation-delay = <0x9d739e0>;
 			xlnx,pcw-mio-24-slew = "fast";
@@ -582,7 +582,7 @@
 			xlnx,pcw-mio-40-pullup = "enabled";
 			xlnx,pcw-uart0-grp-full-io = "<Select>";
 			xlnx,pcw-fpga-fclk1-enable = <0>;
-			xlnx,pcw-ttc0-peripheral-enable = <0>;
+			xlnx,pcw-ttc0-peripheral-enable = <1>;
 			xlnx,pcw-uiparam-ddr-t-rc = <0x2e7ddb0>;
 			xlnx,pcw-uiparam-ddr-adv-enable = <0>;
 			xlnx,pcw-i2c-reset-enable = <1>;
@@ -609,7 +609,7 @@
 			xlnx,pcw-mio-6-slew = "slow";
 			xlnx,pcw-mio-7-iotype = "LVCMOS , 3.3V";
 			xlnx,pcw-mio-44-iotype = "LVCMOS , 1.8V";
-			xlnx,pcw-use-fabric-interrupt = <0>;
+			xlnx,pcw-use-fabric-interrupt = <1>;
 			xlnx,pcw-act-ttc1-clk0-peripheral-freqmhz = <0x69f6bcb>;
 			xlnx,pcw-mio-3-slew = "slow";
 			xlnx,pcw-sd1-grp-cd-io = "<Select>";
@@ -742,7 +742,7 @@
 			xlnx,pcw-mio-49-slew = "slow";
 			xlnx,pcw-mio-50-slew = "slow";
 			xlnx,pcw-mio-17-iotype = "LVCMOS , 1.8V";
-			xlnx,pcw-en-emio-ttc0 = <0>;
+			xlnx,pcw-en-emio-ttc0 = <1>;
 			xlnx,pcw-mio-9-pullup = "enabled";
 			xlnx,pcw-en-emio-ttc1 = <0>;
 			xlnx,pcw-mio-46-pullup = "enabled";
@@ -1089,6 +1089,18 @@
 		xlnx,i2c-clk-freq-hz = <111111115>;
 		xlnx,ip-name = "ps7_i2c";
 		xlnx,name = "ps7_i2c_1";
+	};
+	&ttc0 {
+		xlnx,ttc-clk2-freq-hz = <111111115>;
+		xlnx,ttc-clk1-clksrc = <0>;
+		status = "okay";
+		xlnx,clock-freq = <111111115>;
+		xlnx,ttc-clk2-clksrc = <0>;
+		xlnx,ip-name = "ps7_ttc";
+		xlnx,ttc-clk0-freq-hz = <111111115>;
+		xlnx,ttc-clk1-freq-hz = <111111115>;
+		xlnx,ttc-clk0-clksrc = <0>;
+		xlnx,name = "ps7_ttc_0";
 	};
 	&gpio0 {
 		xlnx,mio-gpio-mask = <0x5600>;

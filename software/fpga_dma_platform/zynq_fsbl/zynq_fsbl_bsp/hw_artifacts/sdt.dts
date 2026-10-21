@@ -54,12 +54,13 @@
                  <0xf8f00620 &scuwdt 0xf8f00620 0xe0>,
                  <0xe0100000 &sdhci0 0xe0100000 0x1000>,
                  <0xf8000000 &slcr 0xf8000000 0x1000>,
+                 <0xf8001000 &ttc0 0xf8001000 0x1000>,
                  <0xe0000000 &uart0 0xe0000000 0x1000>,
                  <0xe0002000 &usb0 0xe0002000 0x1000>,
                  <0xf8007100 &adc 0xf8007100 0x21>;
                 #ranges-address-cells = <0x1>;
                 #ranges-size-cells = <0x1>;
-                phandle = <0x32>;
+                phandle = <0x33>;
 
                 ps7_cortexa9_0: cpu@0 {
                         compatible = "arm,cortex-a9";
@@ -67,7 +68,7 @@
                         reg = <0x0>;
                         clocks = <&clkc 0x3>;
                         clock-latency = <0x3e8>;
-                        cpu0-supply = <0x25>;
+                        cpu0-supply = <0x26>;
                         operating-points = <0xa2c2b 0xf4240 0x51616 0xf4240>;
                         xlnx,i-cache-size = <0x8000>;
                         xlnx,d-cache-line-size = <0x14>;
@@ -78,7 +79,7 @@
                         xlnx,num-cores = <0x2>;
                         xlnx,cpu-clk-freq-hz = <0x27bc86bf>;
                         bus-handle = <0x1>;
-                        phandle = <0x2e>;
+                        phandle = <0x2f>;
                 };
 
                 ps7_cortexa9_1: cpu@1 {
@@ -94,7 +95,7 @@
                         xlnx,d-cache-size = <0x8000>;
                         xlnx,cpu-clk-freq-hz = <0x27bc86bf>;
                         bus-handle = <0x1>;
-                        phandle = <0x30>;
+                        phandle = <0x31>;
                 };
         };
 
@@ -104,7 +105,7 @@
                 #address-cells = <0x1>;
                 #size-cells = <0x1>;
                 ranges;
-                phandle = <0x33>;
+                phandle = <0x34>;
         };
 
         pmu@f8891000 {
@@ -121,7 +122,7 @@
                 regulator-max-microvolt = <0xf4240>;
                 regulator-boot-on;
                 regulator-always-on;
-                phandle = <0x25>;
+                phandle = <0x26>;
         };
 
         replicator {
@@ -139,8 +140,8 @@
                                 reg = <0x0>;
 
                                 replicator_out_port0: endpoint {
-                                        remote-endpoint = <0x26>;
-                                        phandle = <0x2a>;
+                                        remote-endpoint = <0x27>;
+                                        phandle = <0x2b>;
                                 };
                         };
 
@@ -148,8 +149,8 @@
                                 reg = <0x1>;
 
                                 replicator_out_port1: endpoint {
-                                        remote-endpoint = <0x27>;
-                                        phandle = <0x29>;
+                                        remote-endpoint = <0x28>;
+                                        phandle = <0x2a>;
                                 };
                         };
                 };
@@ -159,8 +160,8 @@
                         port {
 
                                 replicator_in_port0: endpoint {
-                                        remote-endpoint = <0x28>;
-                                        phandle = <0x2b>;
+                                        remote-endpoint = <0x29>;
+                                        phandle = <0x2c>;
                                 };
                         };
                 };
@@ -184,7 +185,7 @@
                         status = "okay";
                         xlnx,ip-name = "ps7_xadc";
                         xlnx,name = "ps7_xadc_0";
-                        phandle = <0x23>;
+                        phandle = <0x24>;
                 };
 
                 can0: can@e0008000 {
@@ -198,7 +199,7 @@
                         interrupt-parent = <&intc>;
                         tx-fifo-depth = <0x40>;
                         rx-fifo-depth = <0x40>;
-                        phandle = <0x34>;
+                        phandle = <0x35>;
                 };
 
                 can1: can@e0009000 {
@@ -212,7 +213,7 @@
                         interrupt-parent = <&intc>;
                         tx-fifo-depth = <0x40>;
                         rx-fifo-depth = <0x40>;
-                        phandle = <0x35>;
+                        phandle = <0x36>;
                 };
 
                 gpio0: gpio@e000a000 {
@@ -246,7 +247,7 @@
                         reg = <0xe0004000 0x1000>;
                         #address-cells = <0x1>;
                         #size-cells = <0x0>;
-                        phandle = <0x36>;
+                        phandle = <0x37>;
                 };
 
                 i2c1: i2c@e0005000 {
@@ -310,7 +311,7 @@
                         #address-cells = <0x1>;
                         #size-cells = <0x1>;
                         ranges = <0x0 0xfffc0000 0x10000>;
-                        phandle = <0x37>;
+                        phandle = <0x38>;
 
                         ocm-sram@0 {
                                 reg = <0x0 0x10000>;
@@ -333,7 +334,7 @@
                         port-number = <0x0>;
                         xlnx,uart-clk-freq-hz = <0x5f5e100>;
                         xlnx,name = "ps7_uart_0";
-                        phandle = <0x21>;
+                        phandle = <0x22>;
                 };
 
                 uart1: serial@e0001000 {
@@ -345,7 +346,7 @@
                         reg = <0xe0001000 0x1000>;
                         interrupts = <0x0 0x32 0x4>;
                         interrupt-parent = <&intc>;
-                        phandle = <0x38>;
+                        phandle = <0x39>;
                 };
 
                 spi0: spi@e0006000 {
@@ -359,7 +360,7 @@
                         clock-names = "ref_clk", "pclk";
                         #address-cells = <0x1>;
                         #size-cells = <0x0>;
-                        phandle = <0x39>;
+                        phandle = <0x3a>;
                 };
 
                 spi1: spi@e0007000 {
@@ -373,7 +374,7 @@
                         clock-names = "ref_clk", "pclk";
                         #address-cells = <0x1>;
                         #size-cells = <0x0>;
-                        phandle = <0x3a>;
+                        phandle = <0x3b>;
                 };
 
                 qspi: spi@e000d000 {
@@ -446,7 +447,7 @@
                         clock-names = "pclk", "hclk", "tx_clk";
                         #address-cells = <0x1>;
                         #size-cells = <0x0>;
-                        phandle = <0x3b>;
+                        phandle = <0x3c>;
                 };
 
                 smcc: memory-controller@e000e000 {
@@ -461,20 +462,20 @@
                         #size-cells = <0x1>;
                         interrupt-parent = <&intc>;
                         interrupts = <0x0 0x12 0x4>;
-                        phandle = <0x3c>;
+                        phandle = <0x3d>;
 
                         nfc0: nand-controller@0,0 {
                                 compatible = "arm,pl353-nand-r2p1";
                                 reg = <0x0 0x0 0x1000000>;
                                 status = "disabled";
-                                phandle = <0x3d>;
+                                phandle = <0x3e>;
                         };
 
                         nor0: flash@1,0 {
                                 status = "disabled";
                                 compatible = "cfi-flash";
                                 reg = <0x1 0x0 0x2000000>;
-                                phandle = <0x3e>;
+                                phandle = <0x3f>;
                         };
                 };
 
@@ -505,7 +506,7 @@
                         interrupt-parent = <&intc>;
                         interrupts = <0x0 0x2f 0x4>;
                         reg = <0xe0101000 0x1000>;
-                        phandle = <0x3f>;
+                        phandle = <0x40>;
                 };
 
                 slcr: slcr@f8000000 {
@@ -528,7 +529,7 @@
                                 clock-output-names = "armpll", "ddrpll", "iopll", "cpu_6or4x", "cpu_3or2x", "cpu_2x", "cpu_1x", "ddr2x", "ddr3x", "dci", "lqspi", "smc", "pcap", "gem0", "gem1", "fclk0", "fclk1", "fclk2", "fclk3", "can0", "can1", "sdio0", "sdio1", "uart0", "uart1", "spi0", "spi1", "dma", "usb0_aper", "usb1_aper", "gem0_aper", "gem1_aper", "sdio0_aper", "sdio1_aper", "spi0_aper", "spi1_aper", "can0_aper", "can1_aper", "i2c0_aper", "i2c1_aper", "uart0_aper", "uart1_aper", "gpio_aper", "lqspi_aper", "smc_aper", "swdt", "dbg_trc", "dbg_apb";
                                 reg = <0x100 0x100>;
                                 ps-clk-frequency = <0x1fca055>;
-                                phandle = <0x24>;
+                                phandle = <0x25>;
                         };
 
                         rstc: rstc@200 {
@@ -536,14 +537,14 @@
                                 reg = <0x200 0x48>;
                                 #reset-cells = <0x1>;
                                 syscon = <0x20>;
-                                phandle = <0x40>;
+                                phandle = <0x41>;
                         };
 
                         pinctrl0: pinctrl@700 {
                                 compatible = "xlnx,pinctrl-zynq";
                                 reg = <0x700 0x200>;
                                 syscon = <0x20>;
-                                phandle = <0x41>;
+                                phandle = <0x42>;
                         };
                 };
 
@@ -583,7 +584,7 @@
                 efuse: efuse@f800d000 {
                         compatible = "xlnx,zynq-efuse";
                         reg = <0xf800d000 0x20>;
-                        phandle = <0x42>;
+                        phandle = <0x43>;
                 };
 
                 global_timer: timer@f8f00200 {
@@ -604,7 +605,17 @@
                         compatible = "cdns,ttc";
                         clocks = <&clkc 0x6>;
                         reg = <0xf8001000 0x1000>;
-                        phandle = <0x43>;
+                        xlnx,ttc-clk2-freq-hz = <0x69f6bcb>;
+                        xlnx,ttc-clk1-clksrc = <0x0>;
+                        status = "okay";
+                        xlnx,clock-freq = <0x69f6bcb>;
+                        xlnx,ttc-clk2-clksrc = <0x0>;
+                        xlnx,ip-name = "ps7_ttc";
+                        xlnx,ttc-clk0-freq-hz = <0x69f6bcb>;
+                        xlnx,ttc-clk1-freq-hz = <0x69f6bcb>;
+                        xlnx,ttc-clk0-clksrc = <0x0>;
+                        xlnx,name = "ps7_ttc_0";
+                        phandle = <0x21>;
                 };
 
                 ttc1: timer@f8002000 {
@@ -653,7 +664,7 @@
                         xlnx,enable-superspeed = <0x0>;
                         usb-reset = <0x12 0x2e 0x0>;
                         xlnx,name = "ps7_usb_0";
-                        phandle = <0x22>;
+                        phandle = <0x23>;
                 };
 
                 usb1: usb@e0003000 {
@@ -699,8 +710,8 @@
                                 port {
 
                                         etb_in_port: endpoint {
-                                                remote-endpoint = <0x29>;
-                                                phandle = <0x27>;
+                                                remote-endpoint = <0x2a>;
+                                                phandle = <0x28>;
                                         };
                                 };
                         };
@@ -719,8 +730,8 @@
                                 port {
 
                                         tpiu_in_port: endpoint {
-                                                remote-endpoint = <0x2a>;
-                                                phandle = <0x26>;
+                                                remote-endpoint = <0x2b>;
+                                                phandle = <0x27>;
                                         };
                                 };
                         };
@@ -739,8 +750,8 @@
                                 port {
 
                                         funnel_out_port: endpoint {
-                                                remote-endpoint = <0x2b>;
-                                                phandle = <0x28>;
+                                                remote-endpoint = <0x2c>;
+                                                phandle = <0x29>;
                                         };
                                 };
                         };
@@ -753,8 +764,8 @@
                                         reg = <0x0>;
 
                                         funnel0_in_port0: endpoint {
-                                                remote-endpoint = <0x2c>;
-                                                phandle = <0x2f>;
+                                                remote-endpoint = <0x2d>;
+                                                phandle = <0x30>;
                                         };
                                 };
 
@@ -762,8 +773,8 @@
                                         reg = <0x1>;
 
                                         funnel0_in_port1: endpoint {
-                                                remote-endpoint = <0x2d>;
-                                                phandle = <0x31>;
+                                                remote-endpoint = <0x2e>;
+                                                phandle = <0x32>;
                                         };
                                 };
 
@@ -780,15 +791,15 @@
                          <&clkc 0x2e>,
                          <&clkc 0x2f>;
                         clock-names = "apb_pclk", "dbg_trc", "dbg_apb";
-                        cpu = <0x2e>;
+                        cpu = <0x2f>;
 
                         out-ports {
 
                                 port {
 
                                         ptm0_out_port: endpoint {
-                                                remote-endpoint = <0x2f>;
-                                                phandle = <0x2c>;
+                                                remote-endpoint = <0x30>;
+                                                phandle = <0x2d>;
                                         };
                                 };
                         };
@@ -801,15 +812,15 @@
                          <&clkc 0x2e>,
                          <&clkc 0x2f>;
                         clock-names = "apb_pclk", "dbg_trc", "dbg_apb";
-                        cpu = <0x30>;
+                        cpu = <0x31>;
 
                         out-ports {
 
                                 port {
 
                                         ptm1_out_port: endpoint {
-                                                remote-endpoint = <0x31>;
-                                                phandle = <0x2d>;
+                                                remote-endpoint = <0x32>;
+                                                phandle = <0x2e>;
                                         };
                                 };
                         };
@@ -818,7 +829,7 @@
                 processing_system7_0: processing_system7@0 {
                         xlnx,pcw-act-enet0-peripheral-freqmhz = <0x7d>;
                         xlnx,pcw-nor-grp-sram-cs1-io = "<Select>";
-                        xlnx,num-f2p-intr-inputs = <0x1>;
+                        xlnx,num-f2p-intr-inputs = <0x2>;
                         reg = <0x0 0x40000000>;
                         xlnx,pcw-mio-18-direction = "out";
                         xlnx,pcw-nand-cycles-t-ar = <0x1>;
@@ -854,7 +865,7 @@
                         xlnx,pcw-uiparam-ddr-clock-stop-en = <0x0>;
                         xlnx,pcw-ftm-cti-out1 = "DISABLED";
                         xlnx,pcw-mio-28-direction = "inout";
-                        xlnx,pcw-en-ttc0 = <0x0>;
+                        xlnx,pcw-en-ttc0 = <0x1>;
                         xlnx,pcw-ftm-cti-out2 = "DISABLED";
                         xlnx,pcw-mio-11-pullup = "disabled";
                         xlnx,pcw-en-ttc1 = <0x0>;
@@ -891,7 +902,7 @@
                         xlnx,pcw-nor-sram-cs0-we-time = <0x0>;
                         xlnx,pcw-uiparam-ddr-speed-bin = "DDR3_1066F";
                         xlnx,pcw-ddr-port3-hpr-enable = <0x0>;
-                        xlnx,pcw-irq-f2p-intr = <0x0>;
+                        xlnx,pcw-irq-f2p-intr = <0x1>;
                         xlnx,pcw-trace-peripheral-enable = <0x0>;
                         xlnx,pcw-enet0-grp-mdio-io = "MIO , 52 , .. , 53";
                         xlnx,pcw-mio-15-iotype = "LVCMOS , 3.3V";
@@ -1223,7 +1234,7 @@
                         xlnx,pcw-s-axi-acp-freqmhz = <0xa>;
                         xlnx,pcw-fclk1-peripheral-divisor0 = <0x1>;
                         xlnx,pcw-fclk1-peripheral-divisor1 = <0x1>;
-                        xlnx,pcw-ttc0-ttc0-io = "<Select>";
+                        xlnx,pcw-ttc0-ttc0-io = "EMIO";
                         xlnx,pcw-spi1-grp-ss2-io = "<Select>";
                         xlnx,pcw-ttc1-clk2-peripheral-clksrc = "CPU_1X";
                         xlnx,pcw-sd0-grp-wp-io = "<Select>";
@@ -1279,7 +1290,7 @@
                         xlnx,pcw-uiparam-ddr-dq-0-length-mm = <0x1f04550>;
                         xlnx,pcw-mio-27-slew = "fast";
                         xlnx,pcw-smc-peripheral-freqmhz = <0x64>;
-                        xlnx,pcw-num-f2p-intr-inputs = <0x1>;
+                        xlnx,pcw-num-f2p-intr-inputs = <0x2>;
                         xlnx,pcw-wdt-wdt-io = "<Select>";
                         xlnx,pcw-uiparam-ddr-dq-0-propogation-delay = <0x9d739e0>;
                         xlnx,pcw-mio-24-slew = "fast";
@@ -1377,7 +1388,7 @@
                         xlnx,pcw-mio-40-pullup = "enabled";
                         xlnx,pcw-uart0-grp-full-io = "<Select>";
                         xlnx,pcw-fpga-fclk1-enable = <0x0>;
-                        xlnx,pcw-ttc0-peripheral-enable = <0x0>;
+                        xlnx,pcw-ttc0-peripheral-enable = <0x1>;
                         xlnx,pcw-uiparam-ddr-t-rc = <0x2e7ddb0>;
                         xlnx,pcw-uiparam-ddr-adv-enable = <0x0>;
                         xlnx,pcw-i2c-reset-enable = <0x1>;
@@ -1404,7 +1415,7 @@
                         xlnx,pcw-mio-6-slew = "slow";
                         xlnx,pcw-mio-7-iotype = "LVCMOS , 3.3V";
                         xlnx,pcw-mio-44-iotype = "LVCMOS , 1.8V";
-                        xlnx,pcw-use-fabric-interrupt = <0x0>;
+                        xlnx,pcw-use-fabric-interrupt = <0x1>;
                         xlnx,pcw-act-ttc1-clk0-peripheral-freqmhz = <0x69f6bcb>;
                         xlnx,pcw-mio-3-slew = "slow";
                         xlnx,pcw-sd1-grp-cd-io = "<Select>";
@@ -1537,7 +1548,7 @@
                         xlnx,pcw-mio-49-slew = "slow";
                         xlnx,pcw-mio-50-slew = "slow";
                         xlnx,pcw-mio-17-iotype = "LVCMOS , 1.8V";
-                        xlnx,pcw-en-emio-ttc0 = <0x0>;
+                        xlnx,pcw-en-emio-ttc0 = <0x1>;
                         xlnx,pcw-mio-9-pullup = "enabled";
                         xlnx,pcw-en-emio-ttc1 = <0x0>;
                         xlnx,pcw-mio-46-pullup = "enabled";
@@ -1875,12 +1886,14 @@
                 };
 
                 axi_dma_0: dma@40400000 {
+                        interrupts = <0x0 0x1d 0x4>;
                         compatible = "xlnx,axi-dma-7.1", "xlnx,axi-dma-1.00.a";
                         xlnx,s2mm-data-width = <0x80>;
                         xlnx,mm2s-burst-size = <0x10>;
                         xlnx,m-axi-mm2s-data-width = <0x20>;
                         xlnx,num-s2mm-channels = <0x1>;
                         xlnx,dlytmr-resolution = <0x7d>;
+                        interrupt-parent = <&intc>;
                         xlnx,sg-length-width = <0x11>;
                         xlnx,prmry-is-aclk-async = <0x0>;
                         xlnx,include-s2mm-sf = <0x1>;
@@ -1909,12 +1922,14 @@
                         status = "okay";
                         xlnx,include-mm2s-sf = <0x1>;
                         clock-names = "m_axi_s2mm_aclk", "s_axi_lite_aclk";
+                        interrupt-names = "s2mm_introut";
                         xlnx,include-mm2s = <0x0>;
                         xlnx,include-mm2s-dre = <0x0>;
                         xlnx,name = "axi_dma_0";
                         phandle = <0x5>;
 
                         dma_channel_40400030: dma-channel@40400030 {
+                                interrupts = <0x0 0x1d 0x4>;
                                 xlnx,datawidth = <0x80>;
                                 xlnx,device-id = <0x0>;
                                 compatible = "xlnx,axi-dma-s2mm-channel";

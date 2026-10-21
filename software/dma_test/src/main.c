@@ -6,19 +6,23 @@
 
 #include <ctype.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "xil_printf.h"
 #include "xstatus.h"
+#include "xparameters.h"
+#include "xuartps_hw.h"
 
 
 #define MIN_OPERATING_FREQ_HZ   4000000U
 #define MAX_OPERATING_FREQ_HZ   8000000U
 
+
 /*
  * 4096 records / 100 kS/s = 40.96 ms per DMA buffer.
  *
- * Printing every 25 completed buffers is approximately
- * once per second and avoids hammering the UART.
+ * Printing every 25 observed completed buffers avoids
+ * hammering the UART.
  */
 #define PRINT_EVERY_N_BUFFERS   25U
 
@@ -28,25 +32,40 @@ char inbyte(void);
 u32 read_freq_from_terminal(void);
 
 
+
 u32 read_freq_from_terminal(void)
 {
     char input_buffer[16];
 
     u32 index = 0;
-    u32 frequency;
+    double frequency_mhz;
+    u32 frequency_hz;
+
 
     while (1)
     {
-        char c = inbyte();
+        char c =
+            inbyte();
 
-        if (c == '\r' || c == '\n')
+
+        if (
+            c == '\r' ||
+            c == '\n'
+        )
         {
             break;
         }
 
+
         if (
-            isdigit((unsigned char)c) &&
-            index < (sizeof(input_buffer) - 1)
+            (
+                isdigit(
+                    (unsigned char)c
+                ) ||
+                c == '.'
+            ) &&
+            index <
+                (sizeof(input_buffer) - 1)
         )
         {
             input_buffer[index] = c;
@@ -54,17 +73,29 @@ u32 read_freq_from_terminal(void)
         }
     }
 
-    input_buffer[index] = '\0';
 
-    frequency =
-        (u32)strtoul(
+    input_buffer[index] =
+        '\0';
+
+
+    frequency_mhz =
+        strtod(
             input_buffer,
-            NULL,
-            10
+            NULL
         );
 
-    return frequency;
+
+    frequency_hz =
+        (u32)(
+            frequency_mhz *
+            1000000.0 +
+            0.5
+        );
+
+
+    return frequency_hz;
 }
+
 
 
 int main(void)
@@ -73,7 +104,21 @@ int main(void)
 
     const u8 *rx_buffer;
 
+
+    /*
+     * Slow UART output must not hold ownership of a
+     * live DMA ping-pong buffer.
+     *
+     * Copy only the records we intend to print.
+     */
+    u8 print_snapshot[
+        PRINT_RECORDS *
+        RECORD_BYTES
+    ];
+
+
     zmod_factory_cal_t zmod_cal;
+
 
     u64 voltage_raw_magnitude;
     s64 voltage_raw_phase;
@@ -81,54 +126,54 @@ int main(void)
     u64 current_raw_magnitude;
     s64 current_raw_phase;
 
+
     calibrated_sample_t voltage;
     calibrated_sample_t current;
+
 
     s32 raw_vi_phase;
     s32 channel_skew;
     s32 corrected_vi_phase;
 
+
     u32 freq_from_terminal;
     u32 completed_buffer_count = 0;
+
 
 
     xil_printf(
         "\r\n========================================\r\n"
     );
+
     xil_printf(
         "RF V/I Probe DSP Test\r\n"
     );
+
     xil_printf(
         "========================================\r\n"
     );
 
 
     /*
-     * Get operating frequency before starting continuous
-     * acquisition.
+     * Initial operating frequency.
      */
     while (1)
     {
         xil_printf(
-            "Enter operating frequency (4000000 - 8000000 Hz): "
+            "Enter frequency in MHz: "
         );
+
 
         freq_from_terminal =
             read_freq_from_terminal();
 
-        xil_printf("\r\n");
-
-        if (
-            freq_from_terminal >= MIN_OPERATING_FREQ_HZ &&
-            freq_from_terminal <= MAX_OPERATING_FREQ_HZ
-        )
-        {
-            break;
-        }
 
         xil_printf(
-            "Invalid frequency. Enter a value from 4 MHz to 8 MHz.\r\n"
+            "\r\n"
         );
+
+
+        break;
     }
 
 
@@ -140,7 +185,10 @@ int main(void)
             &zmod_cal
         );
 
-    if (Status != XST_SUCCESS)
+
+    if (
+        Status != XST_SUCCESS
+    )
     {
         xil_printf(
             "WARNING: Factory calibration read failed.\r\n"
@@ -151,41 +199,35 @@ int main(void)
 
 
     /*
-     * Initialize DMA subsystem.
-     *
-     * dma_capture_init() establishes:
-     *
-     *     active_dma_buffer        -> RxBufferA
-     *     latest_completed_buffer  -> NULL
+     * Initialize DMA and register its interrupt.
      */
-
-    xil_printf("Before DMA init\r\n");
-
     Status =
         dma_capture_init();
 
-    if (Status != XST_SUCCESS)
+
+    if (
+        Status != XST_SUCCESS
+    )
     {
         return XST_FAILURE;
     }
 
-    xil_printf("After DMA init\r\n");
-
 
     /*
-     * Program shared DDS/NCO using runtime frequency.
+     * Program initial DDS frequency.
      */
     Status =
         dds_set_frequency(
             freq_from_terminal
         );
 
-    if (Status != XST_SUCCESS)
+
+    if (
+        Status != XST_SUCCESS
+    )
     {
         return XST_FAILURE;
     }
-
-    xil_printf("After DDS set\r\n");
 
 
     xil_printf(
@@ -195,77 +237,377 @@ int main(void)
 
 
     /*
-     * Arm the first DMA transaction.
+     * Start first DMA transfer.
      *
-     * dma_capture_start() starts DMA into RxBufferA
-     * and returns immediately.
+     * Future transfers are automatically re-armed
+     * by the DMA completion ISR.
      */
     Status =
         dma_capture_start();
 
-    if (Status != XST_SUCCESS)
+
+    if (
+        Status != XST_SUCCESS
+    )
     {
         return XST_FAILURE;
     }
 
 
+    xil_printf(
+        "\r\nContinuous interrupt-driven acquisition started.\r\n"
+    );
+
+    xil_printf(
+        "Press 's' at any time to stop acquisition.\r\n"
+    );
+
+
     /*
-     * Continuous acquisition loop.
+     * Main application loop.
+     *
+     * There is no DMA busy-wait here anymore.
+     *
+     * The ARM is free to:
+     *
+     * - check UART
+     * - process completed buffers
+     * - eventually service lwIP/Ethernet
+     * - eventually service the web interface
      */
     while (1)
     {
         /*
-         * Wait for the currently active DMA buffer to finish.
-         *
-         * dma_capture_service():
-         *
-         *     waits for current DMA
-         *     marks current buffer completed
-         *     invalidates completed buffer
-         *     switches A <-> B
-         *     immediately arms next DMA
-         *     returns
-         *
-         * Therefore, when this function returns, the opposite
-         * buffer should already be filling.
+         * DMA ISR reported a hardware or re-arm error.
          */
-        Status =
-            dma_capture_service();
-
-        if (Status != XST_SUCCESS)
+        if (
+            dma_capture_has_error()
+        )
         {
             xil_printf(
-                "ERROR: DMA service failed.\r\n"
+                "ERROR: DMA interrupt handler reported a failure.\r\n"
             );
+
+
+            Status =
+                dma_capture_stop();
+
+
+            if (
+                Status != XST_SUCCESS
+            )
+            {
+                xil_printf(
+                    "ERROR: DMA recovery/reset failed.\r\n"
+                );
+            }
+
 
             return XST_FAILURE;
         }
 
 
         /*
-         * Get the buffer DMA just finished writing.
+         * Non-blocking check for a completed DMA buffer.
+         *
+         * NULL simply means the DMA is still filling
+         * the current buffer.
          */
         rx_buffer =
-            dma_capture_buffer();
+            dma_capture_take_buffer();
+
+
+        if (
+            rx_buffer != NULL
+        )
+        {
+            completed_buffer_count++;
+        }
+
 
         /*
-         * This should only be NULL before the first DMA
-         * completion, but keep the check for safety.
+         * Non-blocking UART check.
+         *
+         * Unlike the old polling DMA design, this now
+         * runs continuously instead of only once every
+         * ~40.96 ms.
          */
-        if (rx_buffer == NULL)
+        if (
+            XUartPs_IsReceiveData(
+                STDIN_BASEADDRESS
+            )
+        )
+        {
+            char command =
+                XUartPs_RecvByte(
+                    STDIN_BASEADDRESS
+                );
+
+
+            /*
+             * Stop command.
+             */
+            if (
+                command == 's' ||
+                command == 'S'
+            )
+            {
+                xil_printf(
+                    "\r\nStopping acquisition...\r\n"
+                );
+
+
+                /*
+                 * Tell ISR not to re-arm after the
+                 * current transfer, then reset DMA.
+                 */
+                Status =
+                    dma_capture_stop();
+
+
+                if (
+                    Status != XST_SUCCESS
+                )
+                {
+                    xil_printf(
+                        "ERROR: DMA stop failed.\r\n"
+                    );
+
+                    return XST_FAILURE;
+                }
+
+
+                rx_buffer = NULL;
+                completed_buffer_count = 0;
+
+
+                xil_printf(
+                    "Acquisition stopped and DMA reset.\r\n"
+                );
+
+                xil_printf(
+                    "Current frequency: %d Hz\r\n",
+                    freq_from_terminal
+                );
+
+
+                /*
+                 * Acquisition is stopped now, so
+                 * blocking UART input is safe.
+                 */
+                while (1)
+                {
+                    char choice;
+
+
+                    xil_printf(
+                        "\r\n"
+                        "[C] Continue current test\r\n"
+                        "[N] Start new test / change frequency\r\n"
+                        "Selection: "
+                    );
+
+
+                    choice =
+                        inbyte();
+
+
+                    xil_printf(
+                        "%c\r\n",
+                        choice
+                    );
+
+
+                    /*
+                     * Continue at current frequency.
+                     */
+                    if (
+                        choice == 'c' ||
+                        choice == 'C'
+                    )
+                    {
+                        xil_printf(
+                            "Restarting acquisition at %d Hz...\r\n",
+                            freq_from_terminal
+                        );
+
+
+                        Status =
+                            dma_capture_start();
+
+
+                        if (
+                            Status != XST_SUCCESS
+                        )
+                        {
+                            xil_printf(
+                                "ERROR: DMA restart failed.\r\n"
+                            );
+
+                            return XST_FAILURE;
+                        }
+
+
+                        xil_printf(
+                            "Continuous acquisition restarted.\r\n"
+                        );
+
+                        xil_printf(
+                            "Press 's' at any time to stop acquisition.\r\n"
+                        );
+
+
+                        break;
+                    }
+
+
+                    /*
+                     * Start a new test at another
+                     * operating frequency.
+                     */
+                    if (
+                        choice == 'n' ||
+                        choice == 'N'
+                    )
+                    {
+                        u32 new_frequency;
+
+
+                        /*
+                         * Consume Enter/newline left
+                         * behind by menu input.
+                         */
+                        while (
+                            XUartPs_IsReceiveData(
+                                STDIN_BASEADDRESS
+                            )
+                        )
+                        {
+                            char discard =
+                                XUartPs_RecvByte(
+                                    STDIN_BASEADDRESS
+                                );
+
+
+                            if (
+                                discard != '\r' &&
+                                discard != '\n'
+                            )
+                            {
+                                break;
+                            }
+                        }
+
+
+                        xil_printf(
+                            "\r\nEnter new operating frequency in MHz: "
+                        );
+
+
+                        new_frequency =
+                            read_freq_from_terminal();
+
+
+                        xil_printf(
+                            "\r\n"
+                        );
+
+
+                        /*
+                         * Update DDS while acquisition
+                         * is stopped.
+                         */
+                        Status =
+                            dds_set_frequency(
+                                new_frequency
+                            );
+
+
+                        if (
+                            Status != XST_SUCCESS
+                        )
+                        {
+                            xil_printf(
+                                "ERROR: DDS frequency update failed.\r\n"
+                            );
+
+                            return XST_FAILURE;
+                        }
+
+
+                        /*
+                         * Update frequency used by
+                         * phase-skew correction.
+                         */
+                        freq_from_terminal =
+                            new_frequency;
+
+
+                        xil_printf(
+                            "New operating frequency: %d Hz\r\n",
+                            freq_from_terminal
+                        );
+
+
+                        /*
+                         * Restart interrupt-driven DMA.
+                         */
+                        Status =
+                            dma_capture_start();
+
+
+                        if (
+                            Status != XST_SUCCESS
+                        )
+                        {
+                            xil_printf(
+                                "ERROR: DMA restart failed.\r\n"
+                            );
+
+                            return XST_FAILURE;
+                        }
+
+
+                        xil_printf(
+                            "Continuous acquisition restarted.\r\n"
+                        );
+
+                        xil_printf(
+                            "Press 's' at any time to stop acquisition.\r\n"
+                        );
+
+
+                        break;
+                    }
+
+
+                    xil_printf(
+                        "Invalid selection. Press C or N.\r\n"
+                    );
+                }
+
+
+                continue;
+            }
+        }
+
+
+        /*
+         * No newly completed DMA buffer.
+         *
+         * Main loops immediately instead of blocking.
+         */
+        if (
+            rx_buffer == NULL
+        )
         {
             continue;
         }
 
 
-        completed_buffer_count++;
-
-
         /*
-         * Don't continuously dump records over UART.
-         *
-         * At the current 4096-record buffer length, DMA
-         * completes about 24 times per second.
+         * Only generate UART diagnostic output
+         * periodically.
          */
         if (
             completed_buffer_count <
@@ -275,7 +617,28 @@ int main(void)
             continue;
         }
 
+
         completed_buffer_count = 0;
+
+
+        /*
+         * IMPORTANT:
+         *
+         * DMA continues running while xil_printf()
+         * executes.
+         *
+         * Therefore copy the small section we want
+         * to inspect before beginning slow UART output.
+         */
+        memcpy(
+            print_snapshot,
+            rx_buffer,
+            sizeof(print_snapshot)
+        );
+
+
+        rx_buffer =
+            print_snapshot;
 
 
         xil_printf(
@@ -292,10 +655,8 @@ int main(void)
 
 
         /*
-         * Process a few records from the completed buffer.
-         *
-         * The opposite DMA buffer is already filling while
-         * this code executes.
+         * Process diagnostic records from the
+         * stable local snapshot.
          */
         for (
             u32 record = 0;
@@ -304,7 +665,8 @@ int main(void)
         )
         {
             u32 start =
-                record * RECORD_BYTES;
+                record *
+                RECORD_BYTES;
 
 
             dsp_unpack_cordic_record(
@@ -352,11 +714,6 @@ int main(void)
                 );
 
 
-            /*
-             * IMPORTANT:
-             * use the actual runtime DDS frequency here,
-             * not DDS_TEST_FREQ_HZ.
-             */
             channel_skew =
                 dsp_channel_skew_mdeg(
                     freq_from_terminal
@@ -374,6 +731,7 @@ int main(void)
                 "\r\nRecord %d\r\n",
                 record
             );
+
 
             xil_printf(
                 "----------------------------------------\r\n"
