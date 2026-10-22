@@ -29,6 +29,16 @@ set(USER_UNDEFINED_SYMBOLS
 set(USER_INCLUDE_DIRECTORIES
 )
 set(USER_COMPILE_SOURCES
+"echo.c"
+"i2c_access.c"
+"iic_phyreset.c"
+"main.c"
+"platform.c"
+"platform_mb.c"
+"platform_zynq.c"
+"platform_zynqmp.c"
+"sfp.c"
+"si5324.c"
 )
 
 # -----------------------------------------
