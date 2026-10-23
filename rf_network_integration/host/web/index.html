@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RF V/I PS API Demo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div>
+            <h1>RF V/I Probe Diagnostics</h1>
+            <p>PS networking + reconstructed waveform integration demo</p>
+        </div>
+        <span id="systemStatus">DISCONNECTED</span>
+    </header>
+
+    <main>
+        <section class="panel">
+            <button id="startAcquisition">Start acquisition</button>
+            <button id="stopAcquisition">Stop and verify recording</button>
+            <a href="/api/export.csv">Export recorded CSV snapshot</a>
+            <p id="commandStatus">Connect receiver, then start acquisition.</p>
+            <p id="recordingStatus">No records yet.</p>
+            <p>ADC input volts require sensor calibration before reporting physical volts or amps.</p>
+        </section>
+        <section class="panel">
+            <h2>Operating Frequency</h2>
+            <div class="control-row">
+                <input id="frequencyInput" type="number" min="4" max="8" step="0.001" value="6.500">
+                <span>MHz</span>
+                <button id="setFrequencyButton" type="button">Set Frequency</button>
+            </div>
+            <p id="frequencyMessage">Configured frequency is not a measured RF frequency.</p>
+        </section>
+
+        <section class="cards">
+            <div class="panel">
+                <h2>Voltage</h2>
+                <p id="voltageKind">ADC input</p>
+                <p>Peak: <strong id="vpeak">--</strong></p>
+                <p>RMS: <strong id="vrms">--</strong></p>
+            </div>
+            <div class="panel">
+                <h2>Current</h2>
+                <p>Peak: <strong id="ipeak">PENDING</strong></p>
+                <p>RMS: <strong id="irms">PENDING</strong></p>
+            </div>
+            <div class="panel">
+                <h2>Phase Difference</h2>
+                <strong class="big" id="phaseDifference">PENDING</strong>
+                <p>Δφ = φV − φI</p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Reconstructed RF Waveforms</h2>
+            <label>Total time window (µs): <input id="timeWindow" type="number" min="0.05" max="10" step="0.05" value="0.5"></label>
+            <p>Ideal normalized sinusoids, not ADC captures. Voltage is the phase reference.</p>
+            <canvas id="waveformCanvas" aria-label="Reconstructed RF waveform graph"></canvas>
+            <p id="waveformCaption"></p>
+        </section>
+
+        <section class="panel">
+            <h2>Data Interface</h2>
+            <p>Real power: <strong id="realPower">PENDING SENSOR CALIBRATION</strong></p>
+            <p>Source: <strong id="dataSource">--</strong></p>
+            <p>Sequence number: <strong id="sequenceNumber">--</strong></p>
+            <p>Configured frequency: <strong id="configuredFrequency">--</strong></p>
+            <p>API: <code id="apiAddress">--</code></p>
+        </section>
+    </main>
+
+    <script src="waveform.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

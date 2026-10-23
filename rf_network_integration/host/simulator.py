@@ -1,0 +1,113 @@
+"""Laptop-only board simulator: TCP commands and binary data. No third-party packages."""
+import argparse
+import json
+import socket
+import threading
+import time
+from protocol import pack_header
+
+def sample_record():
+    scale = 2375291424.0 * 0.9999523162841797 * 0.4999713897705078 * 8192
+    vm, im = round(0.1 * scale), round(0.025 * scale)
+    vp, ip = 0, round(-15 / 180 * 35184372088832)
+    return (im.to_bytes(6, 'little') + ip.to_bytes(6, 'little', signed=True) +
+            vm.to_bytes(6, 'little') + vp.to_bytes(6, 'little', signed=True))
+
+class Simulator:
+    def __init__(self, args):
+        self.args, self.lock = args, threading.Lock()
+        self.running = self.connected = self.inflight = False
+        self.frequency, self.run, self.sequence = 6_500_000, 0, 0
+
+    def command(self, raw):
+        parts = raw.decode('ascii').strip().split()
+        with self.lock:
+            request_id, error = int(parts[0]), ''
+            if parts[1:] == ['START']:
+                if not self.connected or self.running or self.inflight:
+                    error = 'not_ready'
+                else:
+                    self.run += 1; self.sequence = 0; self.running = True
+            elif parts[1:] == ['STOP']:
+                self.running = False
+            elif len(parts) == 3 and parts[1] == 'SET_FREQUENCY':
+                frequency = int(parts[2])
+                if self.running or self.inflight or not 4_000_000 <= frequency <= 8_000_000:
+                    error = 'stop_and_drain_or_invalid_frequency'
+                else:
+                    self.frequency = frequency
+            elif parts[1:] != ['STATUS']:
+                error = 'unknown_command'
+            return dict(id=request_id, ok=not bool(error), error=error,
+                        running=self.running, queued_blocks=int(self.inflight),
+                        completed_blocks=self.sequence, run_id=self.run,
+                        configured_frequency_hz=self.frequency, fault=0,
+                        incomplete=False, data_connected=self.connected, calibration_valid=True)
+
+    def control(self, server):
+        while True:
+            conn, _ = server.accept()
+            with conn:
+                try:
+                    with conn.makefile('rb') as reader:
+                        while line := reader.readline(129):
+                            conn.sendall(json.dumps(self.command(line)).encode() + b'\n')
+                except (OSError, ValueError, IndexError):
+                    pass
+
+    def data(self, server):
+        payload = sample_record() * 4096
+        while True:
+            conn, _ = server.accept()
+            with conn:
+                with self.lock:
+                    self.connected = True
+                try:
+                    while True:
+                        with self.lock:
+                            active = self.running
+                            if active:
+                                header = pack_header(self.run, self.sequence, self.sequence * 4096,
+                                                     self.frequency, 4096,
+                                                     flags=1 | (2 if self.sequence < 4 else 0))
+                                self.inflight = True
+                        if not active:
+                            time.sleep(0.005)
+                            continue
+                        frame = header + payload
+                        if self.args.fragment:
+                            conn.sendall(frame[:7]); conn.sendall(frame[7:53]); conn.sendall(frame[53:])
+                        else:
+                            conn.sendall(frame)
+                        with self.lock:
+                            self.sequence += 1; self.inflight = False
+                        time.sleep(0.04096)
+                except OSError:
+                    pass
+                finally:
+                    with self.lock:
+                        self.running = self.connected = self.inflight = False
+
+def listen(port):
+    sock = socket.socket()
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    sock.bind(('127.0.0.1', port)); sock.listen(1)
+    return sock
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--control-port', type=int, default=7000)
+    parser.add_argument('--data-port', type=int, default=7001)
+    parser.add_argument('--fragment', action='store_true')
+    args = parser.parse_args()
+    sim = Simulator(args)
+    control, data = listen(args.control_port), listen(args.data_port)
+    threading.Thread(target=sim.control, args=(control,), daemon=True).start()
+    print('SIMULATION: listening on localhost; waiting for START', flush=True)
+    try:
+        sim.data(data)
+    except KeyboardInterrupt:
+        pass
+
+if __name__ == '__main__':
+    main()
