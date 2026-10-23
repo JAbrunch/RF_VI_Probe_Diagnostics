@@ -1,0 +1,111 @@
+"""RVI1 v1: little-endian 64-byte header plus packed V/I records."""
+import math
+import struct
+
+HEADER = struct.Struct('<4sHHIIQQIIIIIIII')
+RECORD_BYTES = 24
+MAX_RECORDS = 4096
+CSV_FIELDS = [
+    'run_id', 'block_sequence', 'record_index', 'nominal_time_s',
+    'configured_frequency_hz', 'flags', 'fault',
+    'voltage_magnitude_raw', 'voltage_phase_raw',
+    'current_magnitude_raw', 'current_phase_raw',
+    'voltage_input_peak_v', 'voltage_input_rms_v',
+    'current_input_peak_v', 'current_input_rms_v',
+    'raw_phase_difference_deg', 'corrected_phase_difference_deg',
+    'physical_voltage_peak_v', 'physical_voltage_rms_v',
+    'physical_current_peak_a', 'physical_current_rms_a', 'real_power_w',
+]
+
+def recv_exact(sock, n):
+    chunks = bytearray()
+    while len(chunks) < n:
+        part = sock.recv(n - len(chunks))
+        if not part:
+            raise EOFError('connection ended before the next complete frame')
+        chunks.extend(part)
+    return bytes(chunks)
+
+def parse_header(raw):
+    values = HEADER.unpack(raw)
+    magic, version, kind, length, run, seq, first, freq, count, flags, fault, gv, gi, rate, reserved = values
+    if (magic != b'RVI1' or version != 1 or kind != 1 or reserved or
+            not 0 < count <= MAX_RECORDS or length != count * RECORD_BYTES or
+            not 4_000_000 <= freq <= 8_000_000 or not rate or not gv or not gi):
+        raise ValueError('invalid RVI1 header')
+    return dict(length=length, run_id=run, sequence=seq, first=first,
+                frequency=freq, count=count, flags=flags, fault=fault,
+                gain_v=gv / 1e9, gain_i=gi / 1e9, rate=rate)
+
+def pack_header(run, sequence, first, frequency, count, flags=1, fault=0,
+                gain_v=1_000_000_000, gain_i=1_000_000_000, rate=100_000):
+    return HEADER.pack(b'RVI1', 1, 1, count * RECORD_BYTES, run, sequence,
+                       first, frequency, count, flags, fault, gain_v, gain_i, rate, 0)
+
+class Continuity:
+    def __init__(self):
+        self.run = None
+        self.sequence = self.first = 0
+
+    def check(self, h):
+        if h['run_id'] != self.run:
+            if h['sequence'] != 0 or h['first'] != 0:
+                raise ValueError('capture begins after the start of a run')
+            self.run = h['run_id']
+            self.sequence = self.first = 0
+        if h['sequence'] != self.sequence or h['first'] != self.first:
+            raise ValueError('missing or duplicated measurement block')
+        self.sequence += 1
+        self.first += h['count']
+
+def wrap_phase(deg):
+    return (deg + 180.0) % 360.0 - 180.0
+
+def decode_record(record, h, offset, voltage_scale=None, current_v_per_a=None):
+    if len(record) != RECORD_BYTES:
+        raise ValueError('record must contain 24 bytes')
+    im = int.from_bytes(record[0:6], 'little')
+    ip = int.from_bytes(record[6:12], 'little', signed=True)
+    vm = int.from_bytes(record[12:18], 'little')
+    vp = int.from_bytes(record[18:24], 'little', signed=True)
+    gain = 2375291424.0 * 0.9999523162841797 * 0.4999713897705078 * 8192.0
+    vpeak, i_input_peak = vm / gain * h['gain_v'], im / gain * h['gain_i']
+    raw_phase = wrap_phase((vp - ip) / 35184372088832.0 * 180.0)
+    corrected = wrap_phase(raw_phase - 360.0 * h['frequency'] * 9.93e-9)
+    index = h['first'] + offset
+    row = dict(zip(CSV_FIELDS, [None] * len(CSV_FIELDS)))
+    row.update(run_id=h['run_id'], block_sequence=h['sequence'], record_index=index,
+               nominal_time_s=index / h['rate'], configured_frequency_hz=h['frequency'],
+               flags=h['flags'], fault=h['fault'], voltage_magnitude_raw=vm,
+               voltage_phase_raw=vp, current_magnitude_raw=im, current_phase_raw=ip,
+               voltage_input_peak_v=vpeak, voltage_input_rms_v=vpeak / math.sqrt(2),
+               current_input_peak_v=i_input_peak, current_input_rms_v=i_input_peak / math.sqrt(2),
+               raw_phase_difference_deg=raw_phase, corrected_phase_difference_deg=corrected)
+    if voltage_scale is not None:
+        row['physical_voltage_peak_v'] = vpeak * voltage_scale
+        row['physical_voltage_rms_v'] = vpeak * voltage_scale / math.sqrt(2)
+    if current_v_per_a is not None:
+        row['physical_current_peak_a'] = i_input_peak / current_v_per_a
+        row['physical_current_rms_a'] = i_input_peak / current_v_per_a / math.sqrt(2)
+    if voltage_scale is not None and current_v_per_a is not None:
+        row['real_power_w'] = (row['physical_voltage_rms_v'] * row['physical_current_rms_a'] *
+                               math.cos(math.radians(corrected)))
+    return row
+
+def latest_measurement(payload, h, voltage_scale=None, current_v_per_a=None, source='hardware'):
+    row = decode_record(payload[-24:], h, h['count'] - 1, voltage_scale, current_v_per_a)
+    physical_v = row['physical_voltage_peak_v']
+    # Existing GUI voltage card is explicitly labeled ADC input unless a probe scale is configured.
+    peak_v = row['voltage_input_peak_v'] if physical_v is None else physical_v
+    peak_i = row['physical_current_peak_a']
+    return dict(sequence_number=row['record_index'], run_id=h['run_id'],
+                configured_frequency_hz=h['frequency'], source=source,
+                voltage={'peak_mv': peak_v * 1000, 'rms_mv': peak_v * 1000 / math.sqrt(2)},
+                voltage_kind='ADC input' if physical_v is None else 'Physical voltage',
+                current={'peak_ma': None if peak_i is None else peak_i * 1000,
+                         'rms_ma': None if peak_i is None else peak_i * 1000 / math.sqrt(2)},
+                current_input_rms_mv=row['current_input_rms_v'] * 1000,
+                phase_difference_deg=row['corrected_phase_difference_deg'],
+                raw_phase_difference_deg=row['raw_phase_difference_deg'],
+                real_power_w=row['real_power_w'], flags=h['flags'],
+                calibration_valid=bool(h['flags'] & 1), settling=bool(h['flags'] & 2))
