@@ -3,8 +3,7 @@
 
 #include "xil_types.h"
 
-typedef struct
-{
+typedef struct {
     float ch1_cg;
     float ch1_ca;
     float ch2_cg;

@@ -2,6 +2,10 @@
 
 Prepared against the four uploaded branch ZIP snapshots on October 23, 2026. This is a new application and host package, not a modification to the uploaded archives. PL RTL is unchanged.
 
+## Code navigation
+
+See [the code map](docs/code_map.md) for the firmware functions, host receiver, calibration, and GUI frequency-control path. The October 26 refactor applies CJ’s PA1 comment/brace style and separates startup, command actions, replies, and capture servicing into named helpers. Protocol and acquisition behavior are preserved.
+
 ## Scope and design choice
 
 This implementation uses TCP for complete processed-measurement recording, with separate command (7000) and binary data (7001) connections. UDP is not implemented. The choice follows the requirement to export every collected processed record. TCP is not a guarantee against acquisition overflow: the firmware detects a full ring, stops rearming DMA, and reports an incomplete capture. Hardware FIFO/sample loss must also be validated independently.

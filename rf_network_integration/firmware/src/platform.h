@@ -34,9 +34,8 @@
 extern "C" {
 #endif
 
-/* Platform timer is calibrated for 50 ms, so kept interval value 20 to call
- * eth_link_detect() at every one second
- */
+// Platform timer is calibrated for 50 ms, so kept interval value 20 to call
+// eth_link_detect() at every one second
 #define ETH_LINK_DETECT_INTERVAL 20
 
 void init_platform();
@@ -59,4 +58,3 @@ void platform_enable_interrupts();
 #endif
 
 #endif
-
