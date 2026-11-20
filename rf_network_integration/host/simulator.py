@@ -4,7 +4,7 @@ import json
 import socket
 import threading
 import time
-from protocol import pack_header
+from protocol import MICROHERTZ_PER_HZ, frequency_microhertz, pack_header
 
 def sample_record():
     scale = 2375291424.0 * 0.9999523162841797 * 0.4999713897705078 * 8192
@@ -31,11 +31,15 @@ class Simulator:
             elif parts[1:] == ['STOP']:
                 self.running = False
             elif len(parts) == 3 and parts[1] == 'SET_FREQUENCY':
-                frequency = int(parts[2])
-                if self.running or self.inflight or not 4_000_000 <= frequency <= 8_000_000:
+                try:
+                    microhertz = frequency_microhertz(parts[2])
+                except ValueError:
+                    microhertz = 0
+                if self.running or self.inflight or not microhertz:
                     error = 'stop_and_drain_or_invalid_frequency'
                 else:
-                    self.frequency = frequency
+                    whole, fraction = divmod(microhertz, MICROHERTZ_PER_HZ)
+                    self.frequency = microhertz / MICROHERTZ_PER_HZ if fraction else whole
             elif parts[1:] != ['STATUS']:
                 error = 'unknown_command'
             return dict(id=request_id, ok=not bool(error), error=error,

@@ -32,7 +32,15 @@ The browser refreshes the latest snapshot at 4 Hz; the recorder saves every rece
 
 ## 1. Test at home first — no board or instruments
 
-Unzip the package and open a terminal in `rf_network_integration`.
+From `rf_network_integration`, launch the simulator, bridge, and browser together:
+
+```sh
+python3 host/run_gui.py
+```
+
+On Windows use `py -3 host/run_gui.py`. Use `--port 8766` if a GUI is already on 8765.
+Select µHz, mHz, Hz, kHz, or MHz and enter a simulated frequency from 1 µHz through 20 MHz in 1 µHz increments. Hardware mode uses the firmware’s 4–8 MHz range.
+After an acquisition, click **Stop and verify recording** before closing the launcher with Ctrl+C.
 
 Terminal 1:
 

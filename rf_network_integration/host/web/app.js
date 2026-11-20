@@ -15,6 +15,37 @@ const API_BASE_URL = ""; // Same-origin bridge; board transport stays behind it.
 let latestMeasurement = null;
 let requestInProgress = false;
 
+// Shift the decimal exponent before converting to a Number. Values expressed
+// in different units then produce the same Hz value in the JSON request.
+function scaleFrequency(value, exponent)
+{
+    const [digits, power = "0"] = String(value).toLowerCase().split("e");
+    return Number(`${digits}e${Number(power) + exponent}`);
+}
+
+function formatFrequency(hz)
+{
+    const options = Array.from(document.getElementById("frequencyUnit").options);
+    const unit = options.slice().reverse().find(option => hz >= scaleFrequency(1, Number(option.value)))
+        || options[0];
+    return `${scaleFrequency(hz, -Number(unit.value))} ${unit.textContent}`;
+}
+
+function updateFrequencyRange()
+{
+    const limits = latestMeasurement?.frequency_limits_hz;
+    const exponent = Number(document.getElementById("frequencyUnit").value);
+    const input = document.getElementById("frequencyInput");
+    // A numeric step also enables the native arrow controls. Manual entry
+    // is validated at the device resolution when Set Frequency is pressed.
+    input.step = exponent === -6 ? "1" : "0.001";
+    if (!limits) return;
+    const [minimum, maximum] = limits;
+    input.min = scaleFrequency(minimum, -exponent);
+    input.max = scaleFrequency(maximum, -exponent);
+    setText("frequencyRange", `${formatFrequency(minimum)}–${formatFrequency(maximum)}`);
+}
+
 function setText(id, value)
 {
     document.getElementById(id).textContent = value;
@@ -26,6 +57,7 @@ function setText(id, value)
 function renderMeasurement(data)
 {
     latestMeasurement = data;
+    updateFrequencyRange();
 
     const voltage = data.voltage || {};
     const current = data.current || {};
@@ -45,7 +77,7 @@ function renderMeasurement(data)
 
     setText("sequenceNumber", String(data.sequence_number));
     setText("configuredFrequency",
-        `${(data.configured_frequency_hz / 1e6).toFixed(3)} MHz`);
+        formatFrequency(data.configured_frequency_hz));
     setText("dataSource", data.source === "simulation" ?
         "SIMULATED PS (not hardware)" : "Zynq PS");
 
@@ -98,31 +130,35 @@ async function updateMeasurement()
 async function setFrequency()
 {
     const input = document.getElementById("frequencyInput");
-    const mhz = Number(input.value);
-    if (!input.value.trim() || !Number.isFinite(mhz) || mhz < 4 || mhz > 8) {
-        setText("frequencyMessage", "Enter a valid value from 4.000 to 8.000 MHz.");
+    const unit = document.getElementById("frequencyUnit");
+    const hz = scaleFrequency(input.value, Number(unit.value));
+    if (!input.value.trim() || !Number.isFinite(hz) || hz <= 0) {
+        setText("frequencyMessage", "Enter a positive frequency and choose its unit.");
         return;
     }
-
+    // The bridge validates range and resolution for its current mode, even
+    // when the page has not received its first measurement snapshot yet.
+    setText("frequencyMessage", "Applying frequency…");
     try {
         const response = await fetch(`${API_BASE_URL}/api/frequency`, {
             method: "POST",
             headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({frequency_hz: Math.round(mhz * 1e6)})
+            body: JSON.stringify({frequency_hz: hz})
         });
         const result = await response.json();
         if (!response.ok || !result.applied) {
             throw new Error(result.error || `HTTP ${response.status}`);
         }
         setText("frequencyMessage", result.source === "simulation" ?
-            `SIMULATION: frequency changed to ${mhz.toFixed(3)} MHz` :
-            `DDS GPIO register readback confirmed: ${mhz.toFixed(3)} MHz`);
+            `SIMULATION: frequency changed to ${formatFrequency(result.configured_frequency_hz)}` :
+            `DDS GPIO register readback confirmed: ${formatFrequency(result.configured_frequency_hz)}`);
         await updateMeasurement();
     } catch (error) {
         setText("frequencyMessage", `Frequency not applied: ${error.message}`);
     }
 }
 
+document.getElementById("frequencyUnit").addEventListener("change", updateFrequencyRange);
 document.getElementById("setFrequencyButton")
     .addEventListener("click", setFrequency);
 document.getElementById("frequencyInput")

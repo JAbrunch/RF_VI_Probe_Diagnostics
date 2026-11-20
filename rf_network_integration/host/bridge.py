@@ -8,10 +8,13 @@ import os
 import socket
 import threading
 import time
+from decimal import Decimal
 from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
+from protocol import MICROHERTZ_PER_HZ, frequency_microhertz
+from protocol import HARDWARE_FREQUENCY_HZ, SIMULATION_FREQUENCY_HZ
 from protocol import HEADER, Continuity, recv_exact, parse_header, latest_measurement
 from export_csv import rows, CSV_FIELDS
 
@@ -48,6 +51,8 @@ class Board:
 class Recorder:
     def __init__(self, args):
         self.args = args
+        self.frequency_limits = (SIMULATION_FREQUENCY_HZ if args.source == 'simulation'
+                                 else HARDWARE_FREQUENCY_HZ)
         self.board = Board(args.board, args.control_port)
         self.lock = threading.Lock()
         self.operation_lock = threading.Lock()
@@ -99,7 +104,7 @@ class Recorder:
                 self.data_socket = sock
                 while not self.stop_event.is_set():
                     raw = recv_exact(sock, HEADER.size)
-                    h = parse_header(raw)
+                    h = parse_header(raw, self.frequency_limits)
                     payload = recv_exact(sock, h['length'])
                     continuity.check(h)
                     # Data is recorded before GUI decoding. Binary file is authoritative;
@@ -196,7 +201,7 @@ class Recorder:
             result = dict(self.latest or dict(source=self.args.source, voltage={}, current={},
                           sequence_number=0, configured_frequency_hz=6_500_000,
                           phase_difference_deg=None))
-            result.update(connected=self.connected,
+            result.update(frequency_limits_hz=self.frequency_limits, connected=self.connected,
                           stale=self.latest is None or time.monotonic() - self.received > 1,
                           recording_error=self.error, recorded_records=self.records,
                           complete_runs=sorted(self.completed_runs))
@@ -270,11 +275,16 @@ def handler_for(recorder):
                 length = int(self.headers.get('Content-Length', '0'))
                 if not 0 < length <= 256:
                     raise ValueError('invalid request length')
-                payload = json.loads(self.rfile.read(length))
+                payload = json.loads(self.rfile.read(length), parse_float=Decimal)
                 if self.path == '/api/frequency':
                     value = payload.get('frequency_hz')
-                    if type(value) is not int or not 4_000_000 <= value <= 8_000_000:
-                        raise ValueError('frequency_hz must be an integer from 4000000 to 8000000')
+                    minimum, maximum = recorder.frequency_limits
+                    if recorder.args.source == 'simulation' and type(value) in (int, Decimal):
+                        microhertz = frequency_microhertz(value)
+                        whole, fraction = divmod(microhertz, MICROHERTZ_PER_HZ)
+                        value = f'{whole}.{fraction:06d}' if fraction else whole
+                    elif type(value) is not int or not minimum <= value <= maximum:
+                        raise ValueError(f'frequency_hz must be an integer from {minimum} to {maximum}')
                     result = recorder.set_frequency(value)
                     self.send_json(200, dict(applied=True, source=recorder.args.source,
                                             configured_frequency_hz=result['configured_frequency_hz'],
@@ -289,7 +299,7 @@ def handler_for(recorder):
                 self.send_json(503, {'error': str(exc)})
     return Handler
 
-def main():
+def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--board', default='192.168.1.10')
     p.add_argument('--control-port', type=int, default=7000)
@@ -299,18 +309,29 @@ def main():
     p.add_argument('--source', choices=['hardware', 'simulation'], default='hardware')
     p.add_argument('--voltage-scale', type=float, help='physical volts / ADC input volt; only if calibrated')
     p.add_argument('--current-v-per-a', type=float, help='ADC input volts / physical amp; only if calibrated')
-    args = p.parse_args()
+    p.add_argument('--open-browser', action='store_true')
+    args = p.parse_args(argv)
     for x in (args.voltage_scale, args.current_v_per_a):
         if x is not None and (not math.isfinite(x) or x <= 0):
             p.error('sensor conversion factors must be finite and positive')
-    recorder = Recorder(args)
+    # Claim the GUI port before opening a capture or connecting to the board.
+    server = ThreadingHTTPServer(('127.0.0.1', args.port), SimpleHTTPRequestHandler)
+    try:
+        recorder = Recorder(args)
+    except Exception:
+        server.server_close()
+        raise
+    server.RequestHandlerClass = handler_for(recorder)
     recorder.thread = threading.Thread(target=recorder.receive, daemon=True)
     recorder.thread.start()
-    server = ThreadingHTTPServer(('127.0.0.1', args.port), handler_for(recorder))
     server.daemon_threads = True
     print(f'GUI: http://127.0.0.1:{args.port}; capture: {recorder.capture}', flush=True)
     print('Use Stop acquisition and wait for verification before exiting.', flush=True)
     try:
+        if args.open_browser:
+            import webbrowser
+            threading.Thread(target=webbrowser.open, args=(f'http://127.0.0.1:{server.server_port}',),
+                             daemon=True).start()
         server.serve_forever()
     except KeyboardInterrupt:
         try:

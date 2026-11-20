@@ -27,9 +27,16 @@
         <section class="panel">
             <h2>Operating Frequency</h2>
             <div class="control-row">
-                <input id="frequencyInput" type="number" min="4" max="8" step="0.001" value="6.500">
-                <span>MHz</span>
+                <input id="frequencyInput" type="number" aria-label="Frequency" step="0.001" value="6.500">
+                <select id="frequencyUnit" aria-label="Frequency unit">
+                    <option value="-6">µHz</option>
+                    <option value="-3">mHz</option>
+                    <option value="0">Hz</option>
+                    <option value="3">kHz</option>
+                    <option value="6" selected>MHz</option>
+                </select>
                 <button id="setFrequencyButton" type="button">Set Frequency</button>
+                <small id="frequencyRange"></small>
             </div>
             <p id="frequencyMessage">Configured frequency is not a measured RF frequency.</p>
         </section>
@@ -72,6 +79,6 @@
     </main>
 
     <script src="waveform.js"></script>
-    <script src="app.js"></script>
+    <script src="app.js?v=editable-frequency-1"></script>
 </body>
 </html>

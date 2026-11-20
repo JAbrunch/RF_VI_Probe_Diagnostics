@@ -50,9 +50,12 @@ class EndToEndTests(unittest.TestCase):
                     if time.monotonic() > deadline:
                         self.fail('bridge startup timeout')
                     time.sleep(.03)
+                self.assertEqual(json.loads(request('/api/measurements'))['frequency_limits_hz'],
+                                 [0.000001, 20_000_000])
+                request('/api/frequency', {'frequency_hz': 0.000001})
                 request('/api/acquisition', {'action': 'start'})
                 time.sleep(.16)
-                changed = json.loads(request('/api/frequency', {'frequency_hz': 4_000_000}))
+                changed = json.loads(request('/api/frequency', {'frequency_hz': 20_000_000}))
                 self.assertTrue(changed['applied'])
                 time.sleep(.13)
                 request('/api/acquisition', {'action': 'stop'})
@@ -60,12 +63,14 @@ class EndToEndTests(unittest.TestCase):
                 rows = list(csv.DictReader(io.StringIO(request('/api/export.csv').decode())))
                 self.assertEqual(len(rows), snapshot['recorded_records'])
                 self.assertGreater(len(rows), 4096)
-                self.assertEqual({r['configured_frequency_hz'] for r in rows}, {'6500000', '4000000'})
+                self.assertEqual({r['configured_frequency_hz'] for r in rows}, {'1e-06', '20000000'})
                 manifest = json.loads(Path(str(capture) + '.json').read_text())
                 self.assertTrue(manifest['all_runs_verified'])
-                with self.assertRaises(urllib.error.HTTPError) as caught:
-                    request('/api/frequency', {'frequency_hz': 9_000_000})
-                self.assertEqual(caught.exception.code, 400)
+                for invalid in (0, 0.0000009, 1.0000001, 20_000_001):
+                    with self.assertRaises(urllib.error.HTTPError) as caught:
+                        request('/api/frequency', {'frequency_hz': invalid})
+                    with caught.exception as response:
+                        self.assertEqual(response.code, 400)
                 request('/api/acquisition', {'action': 'start'})
                 time.sleep(.06)
                 sim.terminate(); sim.wait(timeout=5)

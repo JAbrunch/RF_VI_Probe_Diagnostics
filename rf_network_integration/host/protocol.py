@@ -1,10 +1,14 @@
 """RVI1 v1: little-endian 64-byte header plus packed V/I records."""
+from decimal import Decimal, InvalidOperation
 import math
 import struct
 
 HEADER = struct.Struct('<4sHHIIQQIIIIIIII')
 RECORD_BYTES = 24
 MAX_RECORDS = 4096
+HARDWARE_FREQUENCY_HZ = (4_000_000, 8_000_000)
+SIMULATION_FREQUENCY_HZ = (0.000001, 20_000_000)
+MICROHERTZ_PER_HZ = 1_000_000
 CSV_FIELDS = [
     'run_id', 'block_sequence', 'record_index', 'nominal_time_s',
     'configured_frequency_hz', 'flags', 'fault',
@@ -26,12 +30,30 @@ def recv_exact(sock, n):
         chunks.extend(part)
     return bytes(chunks)
 
-def parse_header(raw):
+def frequency_microhertz(value):
+    """Convert a simulation frequency in Hz to exact integer microhertz."""
+    try:
+        hz = Decimal(str(value))
+    except InvalidOperation:
+        raise ValueError('invalid frequency') from None
+    if not hz.is_finite() or not Decimal('0.000001') <= hz <= SIMULATION_FREQUENCY_HZ[1]:
+        raise ValueError('simulation frequency must be between 1 µHz and 20 MHz')
+    microhertz = int(hz * MICROHERTZ_PER_HZ)
+    if hz != Decimal(microhertz) / MICROHERTZ_PER_HZ:
+        raise ValueError('simulation frequency resolution is 1 µHz')
+    return microhertz
+
+
+def parse_header(raw, frequency_limits=SIMULATION_FREQUENCY_HZ):
     values = HEADER.unpack(raw)
     magic, version, kind, length, run, seq, first, freq, count, flags, fault, gv, gi, rate, reserved = values
-    if (magic != b'RVI1' or version != 1 or kind != 1 or reserved or
+    if version == 2 and frequency_limits == SIMULATION_FREQUENCY_HZ and 0 < reserved < MICROHERTZ_PER_HZ:
+        freq = (freq * MICROHERTZ_PER_HZ + reserved) / MICROHERTZ_PER_HZ
+    elif version != 1 or reserved:
+        raise ValueError('invalid RVI1 frequency encoding')
+    if (magic != b'RVI1' or kind != 1 or
             not 0 < count <= MAX_RECORDS or length != count * RECORD_BYTES or
-            not 4_000_000 <= freq <= 8_000_000 or not rate or not gv or not gi):
+            not frequency_limits[0] <= freq <= frequency_limits[1] or not rate or not gv or not gi):
         raise ValueError('invalid RVI1 header')
     return dict(length=length, run_id=run, sequence=seq, first=first,
                 frequency=freq, count=count, flags=flags, fault=fault,
@@ -39,8 +61,10 @@ def parse_header(raw):
 
 def pack_header(run, sequence, first, frequency, count, flags=1, fault=0,
                 gain_v=1_000_000_000, gain_i=1_000_000_000, rate=100_000):
-    return HEADER.pack(b'RVI1', 1, 1, count * RECORD_BYTES, run, sequence,
-                       first, frequency, count, flags, fault, gain_v, gain_i, rate, 0)
+    whole, fraction = divmod(frequency_microhertz(frequency), MICROHERTZ_PER_HZ)
+    version = 2 if fraction else 1
+    return HEADER.pack(b'RVI1', version, 1, count * RECORD_BYTES, run, sequence,
+                       first, whole, count, flags, fault, gain_v, gain_i, rate, fraction)
 
 class Continuity:
     def __init__(self):
