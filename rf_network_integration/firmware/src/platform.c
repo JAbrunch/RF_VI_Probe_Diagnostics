@@ -225,7 +225,7 @@ void init_platform() {
 }
 
 #ifdef SDT
-void TimerCounterHandler(void *CallBackRef, u32_t TmrCtrNumber) {
+void TimerCounterHandler(void *CallBackRef, u32 TmrCtrNumber) {
     (void)CallBackRef;
     (void)TmrCtrNumber;
     timer_callback();
