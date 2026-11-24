@@ -12,6 +12,8 @@ from simulator import Simulator, listen
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', default=8765, type=int, help='local GUI port')
+    parser.add_argument('--voltage-scale', type=float, default=None)
+    parser.add_argument('--current-v-per-a', type=float, default=None)
     parser.add_argument('--no-browser', action='store_true', help='only print the GUI URL')
     args = parser.parse_args()
 
@@ -25,6 +27,10 @@ def main():
         options = ['--board', '127.0.0.1', '--source', 'simulation',
                    '--control-port', str(control.getsockname()[1]),
                    '--data-port', str(data.getsockname()[1]), '--port', str(args.port)]
+        if args.voltage_scale is not None:
+            options.extend(['--voltage-scale', str(args.voltage_scale)])
+        if args.current_v_per_a is not None:
+            options.extend(['--current-v-per-a', str(args.current_v_per_a)])
         if not args.no_browser:
             options.append('--open-browser')
         try:
