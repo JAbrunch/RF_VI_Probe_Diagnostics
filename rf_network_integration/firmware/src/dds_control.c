@@ -19,33 +19,13 @@ u32 dds_frequency_to_pinc(u32 frequency_hz) {
 }
 
 int dds_set_frequency(u32 frequency_hz) {
-    u32 pinc;
-    u32 readback;
+    u32 pinc = dds_frequency_to_pinc(frequency_hz);
 
-    pinc = dds_frequency_to_pinc(frequency_hz);
-
-    xil_printf("\r\n");
-    xil_printf("========================================\r\n");
-    xil_printf("DDS programmable PINC test\r\n");
-    xil_printf("========================================\r\n");
-    xil_printf("Requested DDS frequency: %d Hz\r\n", frequency_hz);
-    xil_printf("Calculated PINC:        0x%08x\r\n", pinc);
-
+    /* GPIO2 is output-only. Reading GPIO2_DATA returns zero. */
     Xil_Out32(XPAR_STREAM_ENABLE_BASEADDR + DDS_PINC_OFFSET, pinc);
 
-    readback = Xil_In32(XPAR_STREAM_ENABLE_BASEADDR + DDS_PINC_OFFSET);
-
-    xil_printf("GPIO2 readback:         0x%08x\r\n", readback);
-
-    if (readback != pinc) {
-        xil_printf("ERROR: GPIO2 PINC readback mismatch.\r\n");
-        xil_printf("========================================\r\n");
-        return XST_FAILURE;
-    }
-
-    xil_printf("GPIO2 PINC write verified.\r\n");
-    xil_printf("========================================\r\n");
-
+    xil_printf("DDS: requested %u Hz, wrote PINC 0x%08x\r\n",
+               frequency_hz, pinc);
     return XST_SUCCESS;
 }
 
