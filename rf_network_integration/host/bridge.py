@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 from protocol import MICROHERTZ_PER_HZ, frequency_microhertz
 from protocol import HARDWARE_FREQUENCY_HZ, SIMULATION_FREQUENCY_HZ
 from protocol import HEADER, Continuity, recv_exact, parse_header, latest_measurement
-from export_csv import rows, CSV_FIELDS
+from export_csv import rows, GUI_CSV_FIELDS, gui_csv_row
 
 class Board:
     def __init__(self, address, control_port):
@@ -258,12 +258,12 @@ def handler_for(recorder):
                 self.close_connection = True
                 try:
                     out = io.StringIO()
-                    writer = csv.DictWriter(out, fieldnames=CSV_FIELDS)
+                    writer = csv.DictWriter(out, fieldnames=GUI_CSV_FIELDS)
                     writer.writeheader()
                     self.wfile.write(out.getvalue().encode())
                     for row in rows(recorder.capture, recorder.args.voltage_scale,
                                     recorder.args.current_v_per_a, limit):
-                        out.seek(0); out.truncate(0); writer.writerow(row)
+                        out.seek(0); out.truncate(0); writer.writerow(gui_csv_row(row))
                         self.wfile.write(out.getvalue().encode())
                 except (BrokenPipeError, ConnectionResetError):
                     pass

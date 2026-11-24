@@ -5,6 +5,43 @@ import math
 import sys
 from protocol import HEADER, CSV_FIELDS, Continuity, parse_header, decode_record
 
+GUI_CSV_FIELDS = [
+    "record_index",
+    "configured_frequency_hz",
+    "voltage_kind",
+    "voltage_peak_mv",
+    "voltage_rms_mv",
+    "current_peak_ma",
+    "current_rms_ma",
+    "phase_difference_deg",
+    "real_power_w",
+]
+
+def gui_csv_row(row):
+    if row["physical_voltage_peak_v"] is None:
+        voltage_kind = "ADC input"
+        voltage_peak = row["voltage_input_peak_v"]
+        voltage_rms = row["voltage_input_rms_v"]
+    else:
+        voltage_kind = "Physical voltage"
+        voltage_peak = row["physical_voltage_peak_v"]
+        voltage_rms = row["physical_voltage_rms_v"]
+
+    current_peak = row["physical_current_peak_a"]
+    current_rms = row["physical_current_rms_a"]
+
+    return {
+        "record_index": row["record_index"],
+        "configured_frequency_hz": row["configured_frequency_hz"],
+        "voltage_kind": voltage_kind,
+        "voltage_peak_mv": voltage_peak * 1000,
+        "voltage_rms_mv": voltage_rms * 1000,
+        "current_peak_ma": None if current_peak is None else current_peak * 1000,
+        "current_rms_ma": None if current_rms is None else current_rms * 1000,
+        "phase_difference_deg": row["corrected_phase_difference_deg"],
+        "real_power_w": row["real_power_w"],
+    }
+
 def rows(path, voltage_scale=None, current_v_per_a=None, limit=None):
     continuity = Continuity()
     with open(path, 'rb') as f:
@@ -24,11 +61,11 @@ def rows(path, voltage_scale=None, current_v_per_a=None, limit=None):
                                     voltage_scale, current_v_per_a)
 
 def export(path, output, voltage_scale=None, current_v_per_a=None, limit=None):
-    writer = csv.DictWriter(output, fieldnames=CSV_FIELDS)
+    writer = csv.DictWriter(output, fieldnames=GUI_CSV_FIELDS)
     writer.writeheader()
     count = 0
     for row in rows(path, voltage_scale, current_v_per_a, limit):
-        writer.writerow(row)
+        writer.writerow(gui_csv_row(row))
         count += 1
     return count
 
