@@ -9,7 +9,9 @@
 #define TX_RECORDS_MAX ((INPUT_RECORDS + PS_DECIMATION_FACTOR - 1U) / PS_DECIMATION_FACTOR)
 
 // Maximum wait for one DMA transfer or a pending STOP
+#ifndef DMA_STALL_TIMEOUT_MS
 #define DMA_STALL_TIMEOUT_MS 3000U
+#endif
 #define DMA_STOP_TIMEOUT_MS  2000U
 
 #define RECORD_BYTES   24U
@@ -23,6 +25,12 @@
 #define DDS_CLOCK_HZ     100000000U
 #define DDS_PHASE_WIDTH  28U
 #define DDS_TEST_FREQ_HZ 4000000U
+
+// Accepted DDS range: 1 Hz up to just below Nyquist of the 100 MHz DDS clock.
+// The probe is designed and characterised for 4-8 MHz; other frequencies are
+// allowed for testing only (host/protocol.py INTENDED_FREQUENCY_HZ).
+#define DDS_MIN_FREQ_HZ  1U
+#define DDS_MAX_FREQ_HZ  49999999U
 
 #define FIR2_GAIN             0.9999523162841797
 #define FIR3_GAIN             0.4999713897705078

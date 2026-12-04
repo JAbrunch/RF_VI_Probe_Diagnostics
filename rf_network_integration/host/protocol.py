@@ -6,7 +6,10 @@ import struct
 HEADER = struct.Struct('<4sHHIIQQIIIIIIII')
 RECORD_BYTES = 24
 MAX_RECORDS = 4096
-HARDWARE_FREQUENCY_HZ = (4_000_000, 8_000_000)
+# Board accepts any DDS frequency below Nyquist (firmware app_config.h DDS_*_FREQ_HZ);
+# the probe is designed for INTENDED_FREQUENCY_HZ and is unvalidated outside it.
+HARDWARE_FREQUENCY_HZ = (1, 49_999_999)
+INTENDED_FREQUENCY_HZ = (4_000_000, 8_000_000)
 SIMULATION_FREQUENCY_HZ = (0.000001, 20_000_000)
 MICROHERTZ_PER_HZ = 1_000_000
 CSV_FIELDS = [
@@ -127,7 +130,11 @@ def latest_measurement(payload, h, voltage_scale=None, current_v_per_a=None, sou
                 voltage={'peak_mv': peak_v * 1000, 'rms_mv': peak_v * 1000 / math.sqrt(2)},
                 voltage_kind='ADC input' if physical_v is None else 'Physical voltage',
                 current={'peak_ma': None if peak_i is None else peak_i * 1000,
-                         'rms_ma': None if peak_i is None else peak_i * 1000 / math.sqrt(2)},
+                         'rms_ma': None if peak_i is None else peak_i * 1000 / math.sqrt(2),
+                         # Current-channel ADC input, shown until a probe scale is configured.
+                         'input_peak_mv': row['current_input_peak_v'] * 1000,
+                         'input_rms_mv': row['current_input_rms_v'] * 1000},
+                current_kind='ADC input' if peak_i is None else 'Physical current',
                 current_input_rms_mv=row['current_input_rms_v'] * 1000,
                 phase_difference_deg=row['corrected_phase_difference_deg'],
                 raw_phase_difference_deg=row['raw_phase_difference_deg'],

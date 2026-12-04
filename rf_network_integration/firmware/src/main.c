@@ -120,8 +120,8 @@ static const char *set_frequency(const char *argument) {
     unsigned long requested_frequency = strtoul(argument, &end, 10);
 
     // Finish transmitting the old run before changing its frequency metadata
-    if (!*argument || *end || argument[0] == '-' || requested_frequency < 4000000 ||
-        requested_frequency > 8000000) {
+    if (!*argument || *end || argument[0] == '-' || requested_frequency < DDS_MIN_FREQ_HZ ||
+        requested_frequency > DDS_MAX_FREQ_HZ) {
         return "frequency_out_of_range";
     }
     if (capture_running() || capture_queued() || frame_active) {

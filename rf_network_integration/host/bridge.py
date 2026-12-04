@@ -14,7 +14,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 from protocol import MICROHERTZ_PER_HZ, frequency_microhertz
-from protocol import HARDWARE_FREQUENCY_HZ, SIMULATION_FREQUENCY_HZ
+from protocol import HARDWARE_FREQUENCY_HZ, INTENDED_FREQUENCY_HZ, SIMULATION_FREQUENCY_HZ
 from protocol import HEADER, Continuity, recv_exact, parse_header, latest_measurement
 from export_csv import rows, GUI_CSV_FIELDS, gui_csv_row
 
@@ -64,6 +64,9 @@ class Recorder:
         self.frames = self.records = self.safe_bytes = 0
         self.latest_run = None
         self.run_counts = {}
+        # Blocks received per run (last sequence + 1). Continuity() has already
+        # rejected gaps, so this equals the number of DMA blocks that arrived.
+        self.run_blocks = {}
         self.completed_runs = set()
         self.connected_event = threading.Event()
         self.stop_event = threading.Event()
@@ -123,6 +126,8 @@ class Recorder:
                         self.frames += 1
                         self.records += h['count']
                         self.run_counts[h['run_id']] = self.run_counts.get(h['run_id'], 0) + h['count']
+                        if not (h['fault'] or h['flags'] & 4):
+                            self.run_blocks[h['run_id']] = h['sequence'] + 1
                         self.latest_run = h['run_id']
                         self.latest, self.received = latest, time.monotonic()
                     if h['fault'] or h['flags'] & 4:
@@ -149,9 +154,13 @@ class Recorder:
             status = self.board.command('STATUS')
             if status['fault'] or status['incomplete']:
                 raise ValueError('board reports incomplete capture; restart application after inspection')
-            expected = status['completed_blocks'] * 4096
+            # One frame per completed DMA block. Record counts per frame depend on
+            # board-side decimation (205/204 at 20x), so compare frames, not records.
+            expected = status['completed_blocks']
             with self.lock:
-                received = self.run_counts.get(status['run_id'], 0)
+                if self.error:
+                    raise ValueError(self.error)
+                received = self.run_blocks.get(status['run_id'], 0)
             if not status['running'] and status['queued_blocks'] == 0 and received == expected:
                 os.fsync(self.file.fileno())
                 with self.lock:
@@ -201,7 +210,8 @@ class Recorder:
             result = dict(self.latest or dict(source=self.args.source, voltage={}, current={},
                           sequence_number=0, configured_frequency_hz=6_500_000,
                           phase_difference_deg=None))
-            result.update(frequency_limits_hz=self.frequency_limits, connected=self.connected,
+            result.update(frequency_limits_hz=self.frequency_limits,
+                          intended_frequency_hz=INTENDED_FREQUENCY_HZ, connected=self.connected,
                           stale=self.latest is None or time.monotonic() - self.received > 1,
                           recording_error=self.error, recorded_records=self.records,
                           complete_runs=sorted(self.completed_runs))

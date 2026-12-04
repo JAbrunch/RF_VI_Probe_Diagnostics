@@ -13,6 +13,16 @@ def sample_record():
     return (im.to_bytes(6, 'little') + ip.to_bytes(6, 'little', signed=True) +
             vm.to_bytes(6, 'little') + vp.to_bytes(6, 'little', signed=True))
 
+BLOCK_RECORDS = 4096
+
+def decimated_frame(sequence, factor):
+    """Mirror firmware main.c decimate_block(): keep every factor-th record of the
+    stream, so frame sizes alternate (205/204 for factor 20) and first stays continuous."""
+    first_record = sequence * BLOCK_RECORDS
+    offset = (factor - first_record % factor) % factor
+    count = len(range(offset, BLOCK_RECORDS, factor))
+    return (first_record + offset) // factor, count
+
 class Simulator:
     def __init__(self, args):
         self.args, self.lock = args, threading.Lock()
@@ -60,7 +70,7 @@ class Simulator:
                     pass
 
     def data(self, server):
-        payload = sample_record() * 4096
+        factor = self.args.decimation
         while True:
             conn, _ = server.accept()
             with conn:
@@ -71,9 +81,12 @@ class Simulator:
                         with self.lock:
                             active = self.running
                             if active:
-                                header = pack_header(self.run, self.sequence, self.sequence * 4096,
-                                                     self.frequency, 4096,
-                                                     flags=1 | (2 if self.sequence < 4 else 0))
+                                first, count = decimated_frame(self.sequence, factor)
+                                header = pack_header(self.run, self.sequence, first,
+                                                     self.frequency, count,
+                                                     flags=1 | (2 if self.sequence < 4 else 0),
+                                                     rate=100_000 // factor)
+                                payload = sample_record() * count
                                 self.inflight = True
                         if not active:
                             time.sleep(0.005)
@@ -103,6 +116,8 @@ def main():
     parser.add_argument('--control-port', type=int, default=7000)
     parser.add_argument('--data-port', type=int, default=7001)
     parser.add_argument('--fragment', action='store_true')
+    parser.add_argument('--decimation', type=int, default=1,
+                        help='frame blocks like the firmware PS_DECIMATION_FACTOR (20 on the board)')
     args = parser.parse_args()
     sim = Simulator(args)
     control, data = listen(args.control_port), listen(args.data_port)

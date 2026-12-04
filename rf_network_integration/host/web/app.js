@@ -1,193 +1,207 @@
 /*
- * RF V/I Probe Diagnostics
- *
- * This page is an end-to-end networking demonstration.
- *
- * Local test:
- *     API on http://localhost:8765
- *     Web page on http://localhost:8000
- *
- * For a real board, replace the address below with the board's IP.
+ * RF V/I Probe: browser front end for host/bridge.py (same origin).
+ * Polls /api/measurements at 4 Hz; Start/Stop, frequency and CSV export
+ * go through the bridge, which talks to the board.
  */
 
-const API_BASE_URL = ""; // Same-origin bridge; board transport stays behind it.
+let latest = null;
+let busy = false;          // a Start/Stop/Set request is in flight
+let pollInFlight = false;
 
-let latestMeasurement = null;
-let requestInProgress = false;
+const $ = id => document.getElementById(id);
 
-// Shift the decimal exponent before converting to a Number. Values expressed
-// in different units then produce the same Hz value in the JSON request.
-function scaleFrequency(value, exponent)
+// MHz text -> integer-exact Hz by shifting the decimal exponent (no float rounding).
+function mhzToHz(text)
 {
-    const [digits, power = "0"] = String(value).toLowerCase().split("e");
-    return Number(`${digits}e${Number(power) + exponent}`);
+    const [digits, power = "0"] = String(text).trim().toLowerCase().split("e");
+    return Number(`${digits}e${Number(power) + 6}`);
 }
 
-function formatFrequency(hz)
+function formatMHz(hz)
 {
-    const options = Array.from(document.getElementById("frequencyUnit").options);
-    const unit = options.slice().reverse().find(option => hz >= scaleFrequency(1, Number(option.value)))
-        || options[0];
-    return `${scaleFrequency(hz, -Number(unit.value))} ${unit.textContent}`;
+    return `${Number((hz / 1e6).toFixed(6))} MHz`;
 }
 
-function updateFrequencyRange()
+function fixed(value, digits, unit)
 {
-    const limits = latestMeasurement?.frequency_limits_hz;
-    const exponent = Number(document.getElementById("frequencyUnit").value);
-    const input = document.getElementById("frequencyInput");
-    // A numeric step also enables the native arrow controls. Manual entry
-    // is validated at the device resolution when Set Frequency is pressed.
-    input.step = exponent === -6 ? "1" : "0.001";
-    if (!limits) return;
-    const [minimum, maximum] = limits;
-    input.min = scaleFrequency(minimum, -exponent);
-    input.max = scaleFrequency(maximum, -exponent);
-    setText("frequencyRange", `${formatFrequency(minimum)}–${formatFrequency(maximum)}`);
+    if (value == null) return "--";
+    return unit === "°" ? `${value.toFixed(digits)}°` : `${value.toFixed(digits)} ${unit}`;
 }
 
-function setText(id, value)
+// Turn bridge/board error strings into something a user can act on.
+function friendlyError(text)
 {
-    document.getElementById(id).textContent = value;
+    const t = String(text || "");
+    if (/restart_application_after_fault|incomplete capture|acquisition fault/.test(t)) {
+        return "The board stopped after a fault. Reload it (tools/run_on_board.sh), then restart the bridge.";
+    }
+    if (/healthy data receiver|connect_data_receiver_first|Connection reset|connection ended/i.test(t)) {
+        return "Lost the data connection to the board. Restart the bridge.";
+    }
+    if (/frequency_hz must be|frequency_out_of_range/.test(t)) {
+        const limits = latest?.frequency_limits_hz;
+        return limits ? `Frequency must be between ${formatMHz(limits[0])} and ${formatMHz(limits[1])}.` : t;
+    }
+    if (/busy_or_draining|stop_and_drain_first/.test(t)) {
+        return "Still finishing the previous recording. Try again in a moment.";
+    }
+    return t;
 }
 
-/*
- * Update page from a single JSON measurement object.
- */
-function renderMeasurement(data)
+function showMessage(text, isError = false)
 {
-    latestMeasurement = data;
-    updateFrequencyRange();
-
-    const voltage = data.voltage || {};
-    const current = data.current || {};
-
-    setText("vpeak", voltage.peak_mv == null ? "--" :
-        `${voltage.peak_mv.toFixed(3)} mV`);
-    setText("vrms", voltage.rms_mv == null ? "--" :
-        `${voltage.rms_mv.toFixed(3)} mV`);
-
-    setText("ipeak", current.peak_ma == null ? "PENDING" :
-        `${current.peak_ma.toFixed(3)} mA`);
-    setText("irms", current.rms_ma == null ? "PENDING" :
-        `${current.rms_ma.toFixed(3)} mA`);
-
-    setText("phaseDifference", data.phase_difference_deg == null ?
-        "PENDING" : `${data.phase_difference_deg.toFixed(3)}°`);
-
-    setText("sequenceNumber", String(data.sequence_number));
-    setText("configuredFrequency",
-        formatFrequency(data.configured_frequency_hz));
-    setText("dataSource", data.source === "simulation" ?
-        "SIMULATED PS (not hardware)" : "Zynq PS");
-
-    setText("voltageKind", `${data.voltage_kind || "ADC input"}; ${data.calibration_valid ? "factory gain available" : "factory gain unavailable"}; ${data.settling ? "settling interval" : ""}`);
-    setText("realPower", data.real_power_w == null ? "PENDING SENSOR CALIBRATION" : `${data.real_power_w.toFixed(6)} W`);
-    setText("recordingStatus", `${data.recorded_records || 0} records saved; ${data.recording_error || "no recorder error"}`);
-    setText("systemStatus", data.recording_error ? "RECORDING ERROR" :
-        (!data.connected ? "DISCONNECTED" : (data.stale ? "STOPPED / STALE" :
-            (data.source === "simulation" ? "SIMULATION" : "LIVE ADC MEASUREMENTS"))));
-
-    drawWaveforms(document.getElementById("waveformCanvas"), data);
-
-    setText("waveformCaption",
-        data.phase_difference_deg == null ?
-        "Voltage reconstruction only; second channel pending." :
-        `Voltage is the reference; phase difference = ${data.phase_difference_deg.toFixed(3)}°.`);
+    const box = $("message");
+    box.hidden = !text;
+    box.textContent = text || "";
+    box.classList.toggle("error", isError);
 }
 
-/*
- * Poll the ARM HTTP server at 4 Hz.
- */
-async function updateMeasurement()
+function isLive(data)
 {
-    if (requestInProgress) {
-        return;
+    return Boolean(data && data.connected && !data.stale && !data.recording_error);
+}
+
+function render(data)
+{
+    latest = data;
+    const live = isLive(data);
+    const v = data.voltage || {};
+    const i = data.current || {};
+
+    // Status pill
+    const status = $("systemStatus");
+    let label = "Stopped", cls = "";
+    if (data.recording_error) { label = "Error"; cls = "error"; }
+    else if (!data.connected) { label = "Board not connected"; cls = "error"; }
+    else if (live) { label = data.source === "simulation" ? "Live (simulation)" : `Live · ${formatMHz(data.configured_frequency_hz)}`; cls = "live"; }
+    status.textContent = label;
+    status.className = `status ${cls}`;
+
+    // Readouts: physical units when calibrated, otherwise ADC input mV.
+    $("vpeak").textContent = fixed(v.peak_mv, 2, "mV");
+    $("vrms").textContent = fixed(v.rms_mv, 2, "mV");
+    $("ipeak").textContent = i.peak_ma != null ? fixed(i.peak_ma, 2, "mA") : fixed(i.input_peak_mv, 2, "mV");
+    $("irms").textContent = i.rms_ma != null ? fixed(i.rms_ma, 2, "mA") : fixed(i.input_rms_mv, 2, "mV");
+    $("phaseDifference").textContent = fixed(data.phase_difference_deg, 2, "°");
+    $("powerCard").hidden = data.real_power_w == null;
+    if (data.real_power_w != null) $("realPower").textContent = fixed(data.real_power_w, 4, "W");
+    $("unitsNote").hidden = v.peak_mv == null || (data.voltage_kind !== "ADC input" && i.peak_ma != null);
+
+    // Start/Stop follows whether data is flowing.
+    if (!busy) {
+        const button = $("toggleAcquisition");
+        button.textContent = live ? "Stop" : "Start";
+        button.classList.toggle("stop", live);
+        button.disabled = !data.connected || Boolean(data.recording_error);
+    }
+    if (data.recording_error) showMessage(friendlyError(data.recording_error), true);
+
+    // Any frequency the DDS supports is allowed; flag readings outside the design range.
+    const intended = data.intended_frequency_hz;
+    const range = $("frequencyRange");
+    if (intended) {
+        const f = data.configured_frequency_hz;
+        const outside = f < intended[0] || f > intended[1];
+        range.textContent = outside ?
+            `Outside the ${formatMHz(intended[0]).replace(" MHz", "")}–${formatMHz(intended[1])} design range: readings are not validated` :
+            `Designed for ${formatMHz(intended[0]).replace(" MHz", "")}–${formatMHz(intended[1])}`;
+        range.classList.toggle("warn", outside);
     }
 
-    requestInProgress = true;
+    const n = data.recorded_records || 0;
+    $("recordingStatus").textContent = `${n.toLocaleString()} samples recorded`;
+    $("exportCsv").classList.toggle("disabled", n === 0);
+
+    drawWaveforms($("waveformCanvas"), data);
+}
+
+async function poll()
+{
+    if (pollInFlight) return;
+    pollInFlight = true;
     try {
-        const response = await fetch(`${API_BASE_URL}/api/measurements`, {
-            cache: "no-store"
-        });
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-        renderMeasurement(await response.json());
+        const response = await fetch("/api/measurements", {cache: "no-store"});
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        render(await response.json());
     } catch (error) {
-        setText("systemStatus", "DISCONNECTED");
-        setText("dataSource", `Connection error: ${error.message}`);
+        const status = $("systemStatus");
+        status.textContent = "Bridge not running";
+        status.className = "status error";
     } finally {
-        requestInProgress = false;
+        pollInFlight = false;
     }
 }
 
-/*
- * Set Frequency button.
- *
- * Do not display success unless the server confirms it.
- */
+async function post(path, body)
+{
+    const response = await fetch(path, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(body)
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
+    return result;
+}
+
+async function toggleAcquisition()
+{
+    const button = $("toggleAcquisition");
+    const stopping = isLive(latest);
+    busy = true;
+    button.disabled = true;
+    button.textContent = stopping ? "Stopping…" : "Starting…";
+    showMessage("");
+    try {
+        await post("/api/acquisition", {action: stopping ? "stop" : "start"});
+        if (stopping) showMessage("Recording stopped and verified. Export CSV to save it.");
+    } catch (error) {
+        showMessage(friendlyError(error.message), true);
+    } finally {
+        busy = false;
+        await poll();
+    }
+}
+
 async function setFrequency()
 {
-    const input = document.getElementById("frequencyInput");
-    const unit = document.getElementById("frequencyUnit");
-    const hz = scaleFrequency(input.value, Number(unit.value));
-    if (!input.value.trim() || !Number.isFinite(hz) || hz <= 0) {
-        setText("frequencyMessage", "Enter a positive frequency and choose its unit.");
+    const hz = mhzToHz($("frequencyInput").value);
+    if (!Number.isFinite(hz) || hz <= 0) {
+        showMessage("Enter a frequency in MHz, for example 6.5.", true);
         return;
     }
-    // The bridge validates range and resolution for its current mode, even
-    // when the page has not received its first measurement snapshot yet.
-    setText("frequencyMessage", "Applying frequency…");
+    const button = $("setFrequencyButton");
+    button.disabled = true;
     try {
-        const response = await fetch(`${API_BASE_URL}/api/frequency`, {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({frequency_hz: hz})
-        });
-        const result = await response.json();
-        if (!response.ok || !result.applied) {
-            throw new Error(result.error || `HTTP ${response.status}`);
-        }
-        setText("frequencyMessage", result.source === "simulation" ?
-            `SIMULATION: frequency changed to ${formatFrequency(result.configured_frequency_hz)}` :
-            `DDS GPIO register readback confirmed: ${formatFrequency(result.configured_frequency_hz)}`);
-        await updateMeasurement();
+        const result = await post("/api/frequency", {frequency_hz: hz});
+        showMessage(`Frequency set to ${formatMHz(result.configured_frequency_hz)}.`);
     } catch (error) {
-        setText("frequencyMessage", `Frequency not applied: ${error.message}`);
+        showMessage(friendlyError(error.message), true);
+    } finally {
+        button.disabled = false;
+        await poll();
     }
 }
 
-document.getElementById("frequencyUnit").addEventListener("change", updateFrequencyRange);
-document.getElementById("setFrequencyButton")
-    .addEventListener("click", setFrequency);
-document.getElementById("frequencyInput")
-    .addEventListener("keydown", event => {
-        if (event.key === "Enter") {
-            setFrequency();
-        }
-    });
-setText("apiAddress", window.location.origin);
-for (const action of ["start", "stop"]) {
-    document.getElementById(`${action}Acquisition`).addEventListener("click", async () => {
-        try {
-            const response = await fetch("/api/acquisition", {
-                method: "POST", headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({action})
-            });
-            const result = await response.json();
-            if (!response.ok) throw new Error(result.error);
-            setText("commandStatus", action === "stop" ? "Stopped; received record count verified." : "Acquisition started.");
-        } catch (error) { setText("commandStatus", error.message); }
+$("toggleAcquisition").addEventListener("click", toggleAcquisition);
+$("setFrequencyButton").addEventListener("click", setFrequency);
+$("frequencyInput").addEventListener("keydown", event => {
+    if (event.key === "Enter") setFrequency();
+});
+for (const id of ["timeWindow", "timeWindowUnit"]) {
+    $(id).addEventListener("input", () => {
+        if (latest) drawWaveforms($("waveformCanvas"), latest);
     });
 }
-document.getElementById("timeWindow").addEventListener("input", () => {
-    if (latestMeasurement) drawWaveforms(document.getElementById("waveformCanvas"), latestMeasurement);
-});
-updateMeasurement();
-setInterval(updateMeasurement, 250);
 window.addEventListener("resize", () => {
-    if (latestMeasurement !== null) {
-        drawWaveforms(document.getElementById("waveformCanvas"), latestMeasurement);
-    }
+    if (latest) drawWaveforms($("waveformCanvas"), latest);
 });
+
+// Show the board's configured frequency in the box once, on first contact.
+(async () => {
+    await poll();
+    if (latest?.configured_frequency_hz) {
+        $("frequencyInput").value = Number((latest.configured_frequency_hz / 1e6).toFixed(6));
+    }
+})();
+setInterval(poll, 250);

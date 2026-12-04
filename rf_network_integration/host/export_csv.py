@@ -6,11 +6,16 @@ import sys
 from protocol import HEADER, CSV_FIELDS, Continuity, parse_header, decode_record
 
 GUI_CSV_FIELDS = [
+    "run_id",
+    "time_s",
     "record_index",
     "configured_frequency_hz",
+    "settling",
     "voltage_kind",
     "voltage_peak_mv",
     "voltage_rms_mv",
+    "current_input_peak_mv",
+    "current_input_rms_mv",
     "current_peak_ma",
     "current_rms_ma",
     "phase_difference_deg",
@@ -31,11 +36,18 @@ def gui_csv_row(row):
     current_rms = row["physical_current_rms_a"]
 
     return {
+        "run_id": row["run_id"],
+        # Nominal time from the start of this run (record_index / sample rate).
+        "time_s": row["nominal_time_s"],
         "record_index": row["record_index"],
         "configured_frequency_hz": row["configured_frequency_hz"],
+        # 1 for the first blocks after Start, while the signal chain settles.
+        "settling": 1 if row["flags"] & 2 else 0,
         "voltage_kind": voltage_kind,
         "voltage_peak_mv": voltage_peak * 1000,
         "voltage_rms_mv": voltage_rms * 1000,
+        "current_input_peak_mv": row["current_input_peak_v"] * 1000,
+        "current_input_rms_mv": row["current_input_rms_v"] * 1000,
         "current_peak_ma": None if current_peak is None else current_peak * 1000,
         "current_rms_ma": None if current_rms is None else current_rms * 1000,
         "phase_difference_deg": row["corrected_phase_difference_deg"],
