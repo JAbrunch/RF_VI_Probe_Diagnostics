@@ -4,7 +4,14 @@
 #include "xil_types.h"
 
 #define RX_LENGTH      98304U
-#define DMA_TIMEOUT    100000000U
+#define PS_DECIMATION_FACTOR 20U
+#define INPUT_RECORDS (RX_LENGTH / RECORD_BYTES)
+#define TX_RECORDS_MAX ((INPUT_RECORDS + PS_DECIMATION_FACTOR - 1U) / PS_DECIMATION_FACTOR)
+
+// Maximum wait for one DMA transfer or a pending STOP
+#define DMA_STALL_TIMEOUT_MS 3000U
+#define DMA_STOP_TIMEOUT_MS  2000U
+
 #define RECORD_BYTES   24U
 #define CURRENT_OFFSET 0U
 #define VOLTAGE_OFFSET 12U

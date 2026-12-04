@@ -18,4 +18,5 @@ void capture_discard(void); // only when stopped
 u32 capture_fault(void);    // 1 = ring exhausted, 2 = DMA error
 u32 capture_completed(void);
 u32 capture_queued(void);
+void capture_service(void);
 #endif

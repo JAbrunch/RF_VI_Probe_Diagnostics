@@ -24,6 +24,12 @@ static u8 header[64];
 static int frame_active;
 static capture_block_t block;
 
+// Reduced payload sent over TCP
+static u8 tx_buffer[TX_RECORDS_MAX * RECORD_BYTES];
+static u32 tx_bytes;
+static u32 tx_records;
+static u64 tx_first_record;
+
 /*-----------------------------------------------*/
 
 // Frame encoding: little-endian values match host/protocol.py
@@ -39,6 +45,28 @@ static void put64(u8 *p, u64 n) {
     put32(p + 4, (u32)(n >> 32));
 }
 
+// Keep every twentieth paired voltage/current record
+static void decimate_block(void) {
+    u32 factor = PS_DECIMATION_FACTOR;
+    u32 remainder = (u32)(block.first_record % factor);
+    u32 offset = (factor - remainder) % factor;
+
+    tx_records = 0;
+
+    for (u32 i = offset; i < INPUT_RECORDS; i += factor) {
+        memcpy(
+            tx_buffer + tx_records * RECORD_BYTES,
+            block.data + i * RECORD_BYTES,
+            RECORD_BYTES
+        );
+
+        tx_records++;
+    }
+
+    tx_bytes = tx_records * RECORD_BYTES;
+    tx_first_record = (block.first_record + offset) / factor;
+}
+
 static void make_header(void) {
     memset(header, 0, sizeof(header));
     memcpy(header, "RVI1", 4);
@@ -46,12 +74,12 @@ static void make_header(void) {
     header[6] = 1;
 
     // Payload size, run identity, and position in the recorded stream
-    put32(header + 8, RX_LENGTH);
+    put32(header + 8, tx_bytes);
     put32(header + 12, run_id);
     put64(header + 16, block.sequence);
-    put64(header + 24, block.first_record);
+    put64(header + 24, tx_first_record);
     put32(header + 32, frequency_hz);
-    put32(header + 36, RX_LENGTH / RECORD_BYTES);
+    put32(header + 36, tx_records);
 
     // Preserve calibration, settling, and capture-fault flags on the wire
     put32(header + 40, (calibration_valid ? 1U : 0U) | (settling_blocks ? 2U : 0U) |
@@ -59,7 +87,7 @@ static void make_header(void) {
     put32(header + 44, capture_fault());
     put32(header + 48, gain_v);
     put32(header + 52, gain_i);
-    put32(header + 56, 100000); // nominal processed records/s, not measured
+    put32(header + 56, 100000U / PS_DECIMATION_FACTOR);
 }
 
 /*-----------------------------------------------*/
@@ -80,10 +108,10 @@ static const char *start_capture(void) {
     settling_blocks = 4;
 
     // Keep the uploaded live-flow behavior; verify PL framing on hardware
-    stream_gate_set(1);
     if (capture_start() != XST_SUCCESS) {
         return "capture_start_failed";
     }
+    stream_gate_set(1);
     return NULL;
 }
 
@@ -155,7 +183,7 @@ static void handle_command(const char *line) {
 static int initialize_system(void) {
     zmod_factory_cal_t cal;
 
-    stream_gate_set(1); // keep the DSP stream flowing, matching the tested design
+    stream_gate_set(0); // keep the DSP stream flowing, matching the tested design
     if (rf_network_init()) {
         xil_printf("Network init failed\r\n");
         return 1;
@@ -189,10 +217,12 @@ static void service_capture(void) {
 
     // Build the header once, then continue a partial send on later loop passes
     if (!frame_active && rf_data_connected() && capture_peek(&block)) {
+        decimate_block();
         make_header();
         frame_active = 1;
     }
-    if (frame_active && rf_send_block(header, block.data, RX_LENGTH)) {
+
+    if (frame_active && rf_send_block(header, tx_buffer, tx_bytes)) {
         capture_release();
         frame_active = 0;
         if (settling_blocks) {
@@ -213,15 +243,18 @@ int main(void) {
     xil_printf("RF TCP: board 192.168.1.10 control 7000 data 7001; STOPPED\r\n");
 
     while (1) {
-        // Service Ethernet first so commands remain responsive during capture
         rf_network_poll();
+
         if (rf_data_was_lost()) {
             incomplete = 1;
             capture_request_stop();
         }
+
         if (rf_control_take(command, sizeof(command))) {
             handle_command(command);
         }
+
+        capture_service();
         service_capture();
     }
 }
