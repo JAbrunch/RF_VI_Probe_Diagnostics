@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>RF V/I Probe</title>
-    <link rel="stylesheet" href="style.css?v=clean-2">
+    <link rel="stylesheet" href="style.css?v=power-1">
 </head>
 <body>
     <header>
@@ -18,7 +18,13 @@
                 <label for="frequencyInput">Frequency</label>
                 <div class="field">
                     <input id="frequencyInput" type="number" step="any" min="0" value="6.500" inputmode="decimal">
-                    <span>MHz</span>
+                    <select id="frequencyUnit" aria-label="Frequency unit">
+                        <option value="-6">µHz</option>
+                        <option value="-3">mHz</option>
+                        <option value="0">Hz</option>
+                        <option value="3">kHz</option>
+                        <option value="6" selected>MHz</option>
+                    </select>
                 </div>
                 <button id="setFrequencyButton" type="button" class="secondary">Set</button>
                 <small id="frequencyRange">Designed for 4–8 MHz</small>
@@ -44,15 +50,22 @@
             <div class="panel card">
                 <h2>Phase</h2>
                 <div class="value" id="phaseDifference">--</div>
-                <div class="sub">voltage − current</div>
-            </div>
-            <div class="panel card" id="powerCard" hidden>
-                <h2>Real power</h2>
-                <div class="value" id="realPower">--</div>
-                <div class="sub">V<sub>rms</sub> · I<sub>rms</sub> · cos φ</div>
+                <div class="sub">voltage − current · cos φ <span id="powerFactor">--</span></div>
             </div>
         </section>
-        <p id="unitsNote" class="note" hidden>Values are ADC input levels in mV. Start the bridge with --voltage-scale and --current-v-per-a to show volts and amps.</p>
+        <section class="cards power">
+            <div class="panel card">
+                <h2>Apparent power</h2>
+                <div class="value" id="apparentPower">--</div>
+                <div class="sub">V<sub>rms</sub> × I<sub>rms</sub></div>
+            </div>
+            <div class="panel card">
+                <h2>Real power</h2>
+                <div class="value" id="realPower">--</div>
+                <div class="sub">V<sub>rms</sub> × I<sub>rms</sub> × cos φ</div>
+            </div>
+        </section>
+        <p id="unitsNote" class="note" hidden>Uncalibrated: values are ADC input levels (mV, and mV² for power). Start the bridge with --voltage-scale and --current-v-per-a to show volts, amps and watts.</p>
 
         <section class="panel">
             <div class="panel-head">
@@ -74,6 +87,6 @@
     </main>
 
     <script src="waveform.js?v=clean-2"></script>
-    <script src="app.js?v=clean-2"></script>
+    <script src="app.js?v=power-1"></script>
 </body>
 </html>

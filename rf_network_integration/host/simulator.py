@@ -4,12 +4,17 @@ import json
 import socket
 import threading
 import time
-from protocol import MICROHERTZ_PER_HZ, frequency_microhertz, pack_header
+from protocol import MICROHERTZ_PER_HZ, PHASE_DELAY_S, frequency_microhertz, pack_header
 
-def sample_record():
+def sample_record(phase_deg=None, frequency=0, voltage_v=0.1, current_v=0.025):
+    """One RVI1 record. phase_deg is the displayed (corrected) V - I phase at
+    `frequency`; None keeps the original fixed raw phase of +15 degrees."""
     scale = 2375291424.0 * 0.9999523162841797 * 0.4999713897705078 * 8192
-    vm, im = round(0.1 * scale), round(0.025 * scale)
-    vp, ip = 0, round(-15 / 180 * 35184372088832)
+    vm, im = round(voltage_v * scale), round(current_v * scale)
+    # protocol.decode_record subtracts the 9.93 ns path delay; add it back here.
+    raw_deg = 15 if phase_deg is None else phase_deg + 360.0 * frequency * PHASE_DELAY_S
+    raw_deg = (raw_deg + 180.0) % 360.0 - 180.0
+    vp, ip = 0, round(-raw_deg / 180 * 35184372088832)
     return (im.to_bytes(6, 'little') + ip.to_bytes(6, 'little', signed=True) +
             vm.to_bytes(6, 'little') + vp.to_bytes(6, 'little', signed=True))
 
@@ -86,7 +91,9 @@ class Simulator:
                                                      self.frequency, count,
                                                      flags=1 | (2 if self.sequence < 4 else 0),
                                                      rate=100_000 // factor)
-                                payload = sample_record() * count
+                                payload = sample_record(self.args.phase_deg, self.frequency,
+                                                        self.args.voltage_mv / 1000,
+                                                        self.args.current_mv / 1000) * count
                                 self.inflight = True
                         if not active:
                             time.sleep(0.005)
@@ -118,6 +125,10 @@ def main():
     parser.add_argument('--fragment', action='store_true')
     parser.add_argument('--decimation', type=int, default=1,
                         help='frame blocks like the firmware PS_DECIMATION_FACTOR (20 on the board)')
+    parser.add_argument('--phase-deg', type=float, default=None,
+                        help='phase difference shown in the GUI (voltage - current), e.g. 30')
+    parser.add_argument('--voltage-mv', type=float, default=100.0, help='simulated voltage peak (ADC mV)')
+    parser.add_argument('--current-mv', type=float, default=25.0, help='simulated current peak (ADC mV)')
     args = parser.parse_args()
     sim = Simulator(args)
     control, data = listen(args.control_port), listen(args.data_port)

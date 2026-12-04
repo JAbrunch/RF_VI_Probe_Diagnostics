@@ -19,6 +19,8 @@ GUI_CSV_FIELDS = [
     "current_peak_ma",
     "current_rms_ma",
     "phase_difference_deg",
+    "power_factor",
+    "apparent_power_va",
     "real_power_w",
 ]
 
@@ -51,6 +53,10 @@ def gui_csv_row(row):
         "current_peak_ma": None if current_peak is None else current_peak * 1000,
         "current_rms_ma": None if current_rms is None else current_rms * 1000,
         "phase_difference_deg": row["corrected_phase_difference_deg"],
+        # cos(phase); apparent (V x I) and real (V x I x cos phase) power are
+        # filled only when both probe calibrations are given.
+        "power_factor": row["power_factor"],
+        "apparent_power_va": row["apparent_power_va"],
         "real_power_w": row["real_power_w"],
     }
 

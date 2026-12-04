@@ -10,16 +10,26 @@ let pollInFlight = false;
 
 const $ = id => document.getElementById(id);
 
-// MHz text -> integer-exact Hz by shifting the decimal exponent (no float rounding).
-function mhzToHz(text)
+// Decimal text x 10^exponent -> Hz, shifting the exponent in the string so
+// "6.5" MHz becomes exactly 6500000 (no binary float rounding).
+function toHz(text, exponent)
 {
     const [digits, power = "0"] = String(text).trim().toLowerCase().split("e");
-    return Number(`${digits}e${Number(power) + 6}`);
+    return Number(`${digits}e${Number(power) + exponent}`);
 }
 
-function formatMHz(hz)
+const UNITS = [[6, "MHz"], [3, "kHz"], [0, "Hz"], [-3, "mHz"], [-6, "µHz"]];
+
+// Largest unit that keeps the number >= 1, e.g. 6500000 -> "6.5 MHz", 0.25 -> "250 mHz".
+function bestUnit(hz)
 {
-    return `${Number((hz / 1e6).toFixed(6))} MHz`;
+    return UNITS.find(([exp]) => hz >= 10 ** exp) || UNITS[UNITS.length - 1];
+}
+
+function formatFrequency(hz)
+{
+    const [exp, name] = bestUnit(hz);
+    return `${Number((hz / 10 ** exp).toPrecision(9))} ${name}`;
 }
 
 function fixed(value, digits, unit)
@@ -40,7 +50,9 @@ function friendlyError(text)
     }
     if (/frequency_hz must be|frequency_out_of_range/.test(t)) {
         const limits = latest?.frequency_limits_hz;
-        return limits ? `Frequency must be between ${formatMHz(limits[0])} and ${formatMHz(limits[1])}.` : t;
+        if (!limits) return t;
+        const note = latest?.source === "simulation" ? "" : " in whole hertz";
+        return `Frequency must be between ${formatFrequency(limits[0])} and ${formatFrequency(limits[1])}${note}.`;
     }
     if (/busy_or_draining|stop_and_drain_first/.test(t)) {
         return "Still finishing the previous recording. Try again in a moment.";
@@ -73,7 +85,7 @@ function render(data)
     let label = "Stopped", cls = "";
     if (data.recording_error) { label = "Error"; cls = "error"; }
     else if (!data.connected) { label = "Board not connected"; cls = "error"; }
-    else if (live) { label = data.source === "simulation" ? "Live (simulation)" : `Live · ${formatMHz(data.configured_frequency_hz)}`; cls = "live"; }
+    else if (live) { label = data.source === "simulation" ? "Live (simulation)" : `Live · ${formatFrequency(data.configured_frequency_hz)}`; cls = "live"; }
     status.textContent = label;
     status.className = `status ${cls}`;
 
@@ -83,9 +95,11 @@ function render(data)
     $("ipeak").textContent = i.peak_ma != null ? fixed(i.peak_ma, 2, "mA") : fixed(i.input_peak_mv, 2, "mV");
     $("irms").textContent = i.rms_ma != null ? fixed(i.rms_ma, 2, "mA") : fixed(i.input_rms_mv, 2, "mV");
     $("phaseDifference").textContent = fixed(data.phase_difference_deg, 2, "°");
-    $("powerCard").hidden = data.real_power_w == null;
-    if (data.real_power_w != null) $("realPower").textContent = fixed(data.real_power_w, 4, "W");
-    $("unitsNote").hidden = v.peak_mv == null || (data.voltage_kind !== "ADC input" && i.peak_ma != null);
+    const p = data.power;
+    $("powerFactor").textContent = p ? p.power_factor.toFixed(3) : "--";
+    $("apparentPower").textContent = p ? fixed(p.apparent, p.calibrated ? 4 : 1, p.apparent_unit) : "--";
+    $("realPower").textContent = p ? fixed(p.real, p.calibrated ? 4 : 1, p.real_unit) : "--";
+    $("unitsNote").hidden = !p || p.calibrated;
 
     // Start/Stop follows whether data is flowing.
     if (!busy) {
@@ -103,8 +117,8 @@ function render(data)
         const f = data.configured_frequency_hz;
         const outside = f < intended[0] || f > intended[1];
         range.textContent = outside ?
-            `Outside the ${formatMHz(intended[0]).replace(" MHz", "")}–${formatMHz(intended[1])} design range: readings are not validated` :
-            `Designed for ${formatMHz(intended[0]).replace(" MHz", "")}–${formatMHz(intended[1])}`;
+            `Outside the ${formatFrequency(intended[0]).replace(" MHz", "")}–${formatFrequency(intended[1])} design range: readings are not validated` :
+            `Designed for ${formatFrequency(intended[0]).replace(" MHz", "")}–${formatFrequency(intended[1])}`;
         range.classList.toggle("warn", outside);
     }
 
@@ -165,16 +179,16 @@ async function toggleAcquisition()
 
 async function setFrequency()
 {
-    const hz = mhzToHz($("frequencyInput").value);
+    const hz = toHz($("frequencyInput").value, Number($("frequencyUnit").value));
     if (!Number.isFinite(hz) || hz <= 0) {
-        showMessage("Enter a frequency in MHz, for example 6.5.", true);
+        showMessage("Enter a positive frequency and pick its unit, for example 6.5 MHz.", true);
         return;
     }
     const button = $("setFrequencyButton");
     button.disabled = true;
     try {
         const result = await post("/api/frequency", {frequency_hz: hz});
-        showMessage(`Frequency set to ${formatMHz(result.configured_frequency_hz)}.`);
+        showMessage(`Frequency set to ${formatFrequency(result.configured_frequency_hz)}.`);
     } catch (error) {
         showMessage(friendlyError(error.message), true);
     } finally {
@@ -201,7 +215,9 @@ window.addEventListener("resize", () => {
 (async () => {
     await poll();
     if (latest?.configured_frequency_hz) {
-        $("frequencyInput").value = Number((latest.configured_frequency_hz / 1e6).toFixed(6));
+        const [exp] = bestUnit(latest.configured_frequency_hz);
+        $("frequencyInput").value = Number((latest.configured_frequency_hz / 10 ** exp).toPrecision(9));
+        $("frequencyUnit").value = String(exp);
     }
 })();
 setInterval(poll, 250);

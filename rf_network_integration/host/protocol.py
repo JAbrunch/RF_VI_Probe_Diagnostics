@@ -3,6 +3,8 @@ from decimal import Decimal, InvalidOperation
 import math
 import struct
 
+# Fixed V/I path delay difference removed from the measured phase.
+PHASE_DELAY_S = 9.93e-9
 HEADER = struct.Struct('<4sHHIIQQIIIIIIII')
 RECORD_BYTES = 24
 MAX_RECORDS = 4096
@@ -21,7 +23,8 @@ CSV_FIELDS = [
     'current_input_peak_v', 'current_input_rms_v',
     'raw_phase_difference_deg', 'corrected_phase_difference_deg',
     'physical_voltage_peak_v', 'physical_voltage_rms_v',
-    'physical_current_peak_a', 'physical_current_rms_a', 'real_power_w',
+    'physical_current_peak_a', 'physical_current_rms_a',
+    'power_factor', 'apparent_power_va', 'real_power_w',
 ]
 
 def recv_exact(sock, n):
@@ -98,7 +101,7 @@ def decode_record(record, h, offset, voltage_scale=None, current_v_per_a=None):
     gain = 2375291424.0 * 0.9999523162841797 * 0.4999713897705078 * 8192.0
     vpeak, i_input_peak = vm / gain * h['gain_v'], im / gain * h['gain_i']
     raw_phase = wrap_phase((vp - ip) / 35184372088832.0 * 180.0)
-    corrected = wrap_phase(raw_phase - 360.0 * h['frequency'] * 9.93e-9)
+    corrected = wrap_phase(raw_phase - 360.0 * h['frequency'] * PHASE_DELAY_S)
     index = h['first'] + offset
     row = dict(zip(CSV_FIELDS, [None] * len(CSV_FIELDS)))
     row.update(run_id=h['run_id'], block_sequence=h['sequence'], record_index=index,
@@ -114,10 +117,23 @@ def decode_record(record, h, offset, voltage_scale=None, current_v_per_a=None):
     if current_v_per_a is not None:
         row['physical_current_peak_a'] = i_input_peak / current_v_per_a
         row['physical_current_rms_a'] = i_input_peak / current_v_per_a / math.sqrt(2)
+    row['power_factor'] = math.cos(math.radians(corrected))
     if voltage_scale is not None and current_v_per_a is not None:
-        row['real_power_w'] = (row['physical_voltage_rms_v'] * row['physical_current_rms_a'] *
-                               math.cos(math.radians(corrected)))
+        row['apparent_power_va'] = row['physical_voltage_rms_v'] * row['physical_current_rms_a']
+        row['real_power_w'] = row['apparent_power_va'] * row['power_factor']
     return row
+
+def power_summary(row):
+    if row['apparent_power_va'] is not None:
+        return dict(calibrated=True, power_factor=row['power_factor'],
+                    apparent=row['apparent_power_va'], real=row['real_power_w'],
+                    apparent_unit='VA', real_unit='W')
+    v_rms = (row['voltage_input_rms_v'] if row['physical_voltage_rms_v'] is None
+             else row['physical_voltage_rms_v']) * 1000
+    i_rms = row['current_input_rms_v'] * 1000
+    return dict(calibrated=False, power_factor=row['power_factor'],
+                apparent=v_rms * i_rms, real=v_rms * i_rms * row['power_factor'],
+                apparent_unit='mV²', real_unit='mV²')
 
 def latest_measurement(payload, h, voltage_scale=None, current_v_per_a=None, source='hardware'):
     row = decode_record(payload[-24:], h, h['count'] - 1, voltage_scale, current_v_per_a)
@@ -138,5 +154,8 @@ def latest_measurement(payload, h, voltage_scale=None, current_v_per_a=None, sou
                 current_input_rms_mv=row['current_input_rms_v'] * 1000,
                 phase_difference_deg=row['corrected_phase_difference_deg'],
                 raw_phase_difference_deg=row['raw_phase_difference_deg'],
+                # V x I and V x I x cos(phase). Calibrated: VA and W. Otherwise the
+                # product of the two ADC RMS levels in mV x mV (relative only).
+                power=power_summary(row),
                 real_power_w=row['real_power_w'], flags=h['flags'],
                 calibration_valid=bool(h['flags'] & 1), settling=bool(h['flags'] & 2))

@@ -16,7 +16,7 @@ h2 { margin: 0; font-size: .85rem; font-weight: 600; text-transform: uppercase; 
 .field { display: flex; align-items: center; border: 1px solid #c3ccd5; border-radius: 8px; padding-right: 10px; background: #fff; }
 .field:focus-within { border-color: #2373c5; box-shadow: 0 0 0 3px #2373c533; }
 .field input { width: 110px; border: 0; padding: 10px 6px 10px 12px; font: inherit; font-size: 1.05rem; background: transparent; outline: none; }
-.field span { color: #66717d; }
+.field select { border: 0; margin: 0; padding: 4px; color: #66717d; background: transparent; font: inherit; }
 small { color: #66717d; }
 
 button, .button { display: inline-block; font: inherit; font-weight: 600; padding: 10px 20px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; text-decoration: none; }
@@ -31,6 +31,9 @@ button:disabled { opacity: .55; cursor: default; filter: none; }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 .cards .panel { margin-bottom: 0; }
+.cards.power { margin-top: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.cards:not(.power) { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 720px) { .cards:not(.power) { grid-template-columns: 1fr; } }
 .card .value { font-size: 2.1rem; font-weight: 600; margin: 10px 0 4px; font-variant-numeric: tabular-nums; }
 .card .sub { color: #66717d; font-size: .9rem; font-variant-numeric: tabular-nums; }
 .note { color: #66717d; font-size: .85rem; margin: 10px 2px 16px; }
