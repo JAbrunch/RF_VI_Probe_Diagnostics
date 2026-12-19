@@ -2,7 +2,7 @@
   "schema": "xilinx.com:schema:json_instance:1.0",
   "ip_inst": {
     "xci_name": "eclypse_test_cordic_0_0",
-    "cell_name": "cordic_0",
+    "cell_name": "voltage_cordic",
     "component_reference": "xilinx.com:ip:cordic:6.0",
     "ip_revision": "24",
     "gen_directory": "../../../../../../vi_probe_diagnostics.gen/sources_1/bd/eclypse_test/ip/eclypse_test_cordic_0_0",

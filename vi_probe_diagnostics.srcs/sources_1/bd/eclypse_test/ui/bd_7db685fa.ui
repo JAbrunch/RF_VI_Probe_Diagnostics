@@ -1,123 +1,165 @@
 {
    "ActiveEmotionalView":"Default View",
-   "Default View_ScaleFactor":"1.08278",
-   "Default View_TopLeft":"4461,179",
+   "Default View_ScaleFactor":"0.948354",
+   "Default View_TopLeft":"4187,605",
    "ExpandedHierarchyInLayout":"",
    "guistr":"# # String gsaved with Nlview 7.8.0 2024-04-26 e1825d835c VDI=44 GEI=38 GUI=JA:21.0
 #  -string -flagsOSRD
-preplace port CDCE_IIC -pg 1 -lvl 17 -x 6560 -y 600 -defaultsOSRD
-preplace port DDR_0 -pg 1 -lvl 1 -x -70 -y -1490 -defaultsOSRD -top
-preplace port FIXED_IO_0 -pg 1 -lvl 1 -x -40 -y -1490 -defaultsOSRD -top
-preplace port port-id_ZmodDcoClkIn -pg 1 -lvl 0 -x -230 -y 810 -defaultsOSRD
-preplace port port-id_ZmodSync -pg 1 -lvl 17 -x 6560 -y 810 -defaultsOSRD
-preplace port port-id_REFSEL -pg 1 -lvl 17 -x 6560 -y 930 -defaultsOSRD
-preplace port port-id_HW_SW_CTRL -pg 1 -lvl 17 -x 6560 -y 960 -defaultsOSRD
-preplace port port-id_ZmodADC_Sclk -pg 1 -lvl 17 -x 6560 -y 900 -defaultsOSRD
-preplace port port-id_ZmodADC_SDIO -pg 1 -lvl 17 -x 6560 -y 840 -defaultsOSRD
-preplace port port-id_ZmodADC_CS -pg 1 -lvl 17 -x 6560 -y 870 -defaultsOSRD
-preplace port port-id_PDNout_n -pg 1 -lvl 17 -x 6560 -y 990 -defaultsOSRD
-preplace portBus ZmodADC_Data -pg 1 -lvl 0 -x -230 -y 840 -defaultsOSRD
-preplace portBus CDCE_GPIO_4 -pg 1 -lvl 0 -x -230 -y 450 -defaultsOSRD
-preplace portBus CDCE_GPIO_1 -pg 1 -lvl 0 -x -230 -y 420 -defaultsOSRD
-preplace inst processing_system7_0 -pg 1 -lvl 1 -x 50 -y 250 -defaultsOSRD
-preplace inst ZmodDigitizerControl_0 -pg 1 -lvl 4 -x 1420 -y 790 -defaultsOSRD
-preplace inst STATUS_ILA -pg 1 -lvl 13 -x 5030 -y 760 -defaultsOSRD
-preplace inst xlconstant_0 -pg 1 -lvl 12 -x 4560 -y 570 -defaultsOSRD -orient R180
-preplace inst xlconstant_1 -pg 1 -lvl 3 -x 1030 -y 760 -defaultsOSRD
-preplace inst proc_sys_reset_0 -pg 1 -lvl 3 -x 1030 -y 600 -defaultsOSRD
-preplace inst util_vector_logic_0 -pg 1 -lvl 3 -x 1030 -y 430 -defaultsOSRD
-preplace inst ADC_ILA -pg 1 -lvl 13 -x 5030 -y 520 -defaultsOSRD
-preplace inst channel_unpacker_0 -pg 1 -lvl 7 -x 2590 -y 680 -defaultsOSRD
-preplace inst dds_compiler_0 -pg 1 -lvl 6 -x 2050 -y 520 -defaultsOSRD
-preplace inst dds_unpacker_0 -pg 1 -lvl 7 -x 2590 -y 520 -defaultsOSRD
-preplace inst iq_mixer_0 -pg 1 -lvl 8 -x 2970 -y 490 -defaultsOSRD
-preplace inst fir_compiler_0 -pg 1 -lvl 10 -x 3690 -y 500 -defaultsOSRD
-preplace inst axis_wrapper_0 -pg 1 -lvl 9 -x 3310 -y 490 -defaultsOSRD
-preplace inst dco_clock_adapter_0 -pg 1 -lvl 5 -x 1790 -y 750 -defaultsOSRD
-preplace inst cordic_0 -pg 1 -lvl 11 -x 4120 -y 230 -defaultsOSRD
-preplace inst axis_data_fifo_0 -pg 1 -lvl 13 -x 5030 -y 270 -defaultsOSRD
-preplace inst axis_packetizer_0 -pg 1 -lvl 12 -x 4560 -y 390 -defaultsOSRD
-preplace inst proc_sys_reset_1 -pg 1 -lvl 11 -x 4120 -y 430 -defaultsOSRD
-preplace inst axis_dwidth_converter_0 -pg 1 -lvl 15 -x 5850 -y 290 -defaultsOSRD
-preplace inst axi_dma_0 -pg 1 -lvl 16 -x 6320 -y 280 -defaultsOSRD
-preplace inst smartconnect_0 -pg 1 -lvl 2 -x 660 -y 50 -defaultsOSRD
-preplace inst smartconnect_1 -pg 1 -lvl 2 -x 660 -y 250 -defaultsOSRD -orient R180
-preplace inst stream_enable -pg 1 -lvl 3 -x 1030 -y 0 -defaultsOSRD
-preplace inst axis_gate_0 -pg 1 -lvl 14 -x 5440 -y 280 -defaultsOSRD
-preplace netloc DcoClkIn_0_1 1 0 4 NJ 810 NJ 810 790 820 NJ
-preplace netloc Net 1 4 13 NJ 830 NJ 830 NJ 830 NJ 830 NJ 830 NJ 830 NJ 830 NJ 830 4770J 900 5220J 880 N 880 N 880 6530
-preplace netloc Op1_0_1 1 0 3 NJ 420 NJ 420 N
-preplace netloc Op2_0_1 1 0 3 NJ 450 NJ 450 840
-preplace netloc ZmodDigitizerControl_0_ZmodDcoClkOut 1 4 1 1630J 730n
-preplace netloc ZmodDigitizerControl_0_aHW_SW_CTRL 1 4 13 NJ 950 NJ 950 NJ 950 NJ 950 NJ 950 NJ 950 NJ 950 NJ 950 NJ 950 NJ 950 N 950 N 950 6540
-preplace netloc ZmodDigitizerControl_0_aREFSEL 1 4 13 NJ 930 NJ 930 NJ 930 NJ 930 NJ 930 NJ 930 NJ 930 NJ 930 NJ 930 NJ 930 N 930 N 930 N
-preplace netloc ZmodDigitizerControl_0_aZmodSync 1 4 13 NJ 810 NJ 810 NJ 810 NJ 810 NJ 810 NJ 810 NJ 810 NJ 810 4790J 880 5200J 870 N 870 N 870 6520
-preplace netloc ZmodDigitizerControl_0_doDataAxisTdata 1 4 3 1600J 630 NJ 630 2240
-preplace netloc ZmodDigitizerControl_0_doDataAxisTvalid 1 4 3 1600J 660 NJ 660 2230
-preplace netloc ZmodDigitizerControl_0_sConfigError 1 4 9 1640J 640 NJ 640 2210J 800 NJ 800 NJ 800 NJ 800 NJ 800 NJ 800 N
-preplace netloc ZmodDigitizerControl_0_sInitDoneADC 1 4 9 1650J 650 NJ 650 2220J 780 NJ 780 NJ 780 NJ 780 NJ 780 NJ 780 N
-preplace netloc ZmodDigitizerControl_0_sInitDoneClockGen 1 4 9 1610J 670 NJ 670 2190J 790 2760J 750 NJ 750 NJ 750 NJ 750 NJ 750 4750
-preplace netloc ZmodDigitizerControl_0_sPDNout_n 1 4 13 NJ 970 NJ 970 NJ 970 NJ 970 NJ 970 NJ 970 NJ 970 NJ 970 NJ 970 NJ 970 N 970 N 970 6520
-preplace netloc ZmodDigitizerControl_0_sPLL_LockClockGen 1 4 9 1660J 680 NJ 680 2200J 760 NJ 760 NJ 760 NJ 760 NJ 760 NJ 760 4850
-preplace netloc ZmodDigitizerControl_0_sZmodADC_CS 1 4 13 NJ 850 NJ 850 NJ 850 NJ 850 NJ 850 NJ 850 NJ 850 NJ 850 4760J 890 NJ 890 N 890 N 890 6540
-preplace netloc ZmodDigitizerControl_0_sZmodADC_Sclk 1 4 13 NJ 870 NJ 870 NJ 870 NJ 870 NJ 870 NJ 870 NJ 870 NJ 870 4740J 910 NJ 910 N 910 N 910 6520
-preplace netloc ZmodDigitizerControl_0_sZmodDcoPLL_Lock 1 4 9 1620J 690 NJ 690 2180J 770 NJ 770 NJ 770 NJ 770 NJ 770 NJ 770 4860
-preplace netloc axi_dma_0_s_axis_s2mm_tready 1 15 1 6040 280n
-preplace netloc axis_data_fifo_0_m_axis_tdata 1 13 1 5200 240n
-preplace netloc axis_data_fifo_0_m_axis_tlast 1 13 1 5200 260n
-preplace netloc axis_data_fifo_0_m_axis_tvalid 1 13 1 5200 280n
-preplace netloc axis_data_fifo_0_s_axis_tready 1 12 1 4790 260n
-preplace netloc axis_dwidth_converter_0_m_axis_tdata 1 15 1 6030 230n
-preplace netloc axis_dwidth_converter_0_m_axis_tkeep 1 15 1 6060 250n
-preplace netloc axis_dwidth_converter_0_m_axis_tlast 1 15 1 6070 270n
-preplace netloc axis_dwidth_converter_0_m_axis_tvalid 1 15 1 6050 260n
-preplace netloc axis_packetizer_0_m_axis_tdata 1 12 1 4780 220n
-preplace netloc axis_packetizer_0_m_axis_tlast 1 12 1 4860 240n
-preplace netloc axis_packetizer_0_m_axis_tvalid 1 12 1 4810 280n
-preplace netloc axis_packetizer_0_s_axis_tready 1 11 2 4330 240 4830
-preplace netloc axis_wrapper_0_m_axis_tdata 1 9 1 3500 480n
-preplace netloc axis_wrapper_0_m_axis_tvalid 1 9 1 3490 510n
-preplace netloc channel_unpacker_0_sample_valid 1 7 1 2810 510n
-preplace netloc channel_unpacker_0_voltage_channel 1 7 1 2790 450n
-preplace netloc cordic_0_m_axis_dout_tdata 1 11 1 4360 220n
-preplace netloc cordic_0_m_axis_dout_tvalid 1 11 2 4370 250 4820
-preplace netloc dco_clock_adapter_0_dco_clk 1 5 8 1920 430 NJ 430 2800J 590 3130 590 3480 390 3910 330 4380 260 4770
-preplace netloc dds_compiler_0_m_axis_data_tdata 1 6 1 2240 510n
-preplace netloc dds_compiler_0_m_axis_data_tvalid 1 6 1 2240 530n
-preplace netloc dds_unpacker_0_cosine 1 7 1 2770 490n
-preplace netloc dds_unpacker_0_dds_valid 1 7 1 2820 530n
-preplace netloc dds_unpacker_0_sine 1 7 1 2760 470n
-preplace netloc diZmodADC_Data_0_1 1 0 4 NJ 840 NJ 840 N 840 NJ
-preplace netloc fir_compiler_0_m_axis_data_tdata 1 10 1 3880 220n
-preplace netloc fir_compiler_0_m_axis_data_tvalid 1 10 1 3890 240n
-preplace netloc fir_compiler_0_s_axis_data_tready 1 8 2 3140 620 3500J
-preplace netloc iq_mixer_0_i_mixed 1 8 1 N 470
-preplace netloc iq_mixer_0_mixer_valid 1 8 1 N 510
-preplace netloc iq_mixer_0_q_mixed 1 8 1 N 490
-preplace netloc proc_sys_reset_0_peripheral_aresetn 1 1 15 530 140 810 220 1220 320 N 320 N 320 N 320 N 320 N 320 N 320 N 320 4350 280 4800 400 N 400 5680 410 6120
-preplace netloc proc_sys_reset_1_peripheral_aresetn 1 11 2 4340 270 4850
-preplace netloc processing_system7_0_FCLK_CLK0 1 0 16 -170 370 290 150 860 140 1240 140 NJ 140 NJ 140 NJ 140 NJ 140 NJ 140 NJ 140 NJ 140 NJ 140 4840 410 5240 410 5650 420 6110
-preplace netloc processing_system7_0_FCLK_RESET0_N 1 1 10 260 340 830 360 NJ 360 NJ 360 NJ 360 NJ 360 NJ 360 NJ 360 NJ 360 3900
-preplace netloc util_vector_logic_0_Res 1 3 1 1200 430n
-preplace netloc xlconstant_0_dout 1 2 10 860 700 1230 440 NJ 440 NJ 440 NJ 440 2780J 610 NJ 610 NJ 610 3910J 570 NJ
-preplace netloc xlconstant_1_dout 1 3 1 1210 740n
-preplace netloc axis_gate_0_s_axis_tready 1 13 1 5210 290n
-preplace netloc axis_gate_0_m_axis_tdata 1 14 1 5650 260n
-preplace netloc axis_gate_0_m_axis_tlast 1 14 1 5640 280n
-preplace netloc axis_gate_0_m_axis_tvalid 1 14 1 5620 250n
-preplace netloc axis_dwidth_converter_0_s_axis_tready 1 14 1 5630 270n
-preplace netloc stream_enable_gpio_io_o 1 3 11 NJ 10 NJ 10 NJ 10 NJ 10 NJ 10 NJ 10 NJ 10 NJ 10 NJ 10 NJ 10 5220
-preplace netloc ZmodDigitizerControl_0_CDCE_IIC 1 4 13 1640J 600 NJ 600 NJ 600 NJ 600 NJ 600 NJ 600 NJ 600 4330J 500 4800J 430 NJ 430 5650 600 N 600 N
-preplace netloc axi_dma_0_M_AXI_S2MM 1 2 15 790J 130 NJ 130 NJ 130 NJ 130 NJ 130 NJ 130 NJ 130 NJ 130 NJ 130 NJ 130 NJ 130 NJ 130 N 130 N 130 6520
-preplace netloc axis_dwidth_converter_0_M_AXIS 1 15 1 6020 210n
-preplace netloc processing_system7_0_DDR 1 1 1 260 -1470n
-preplace netloc processing_system7_0_FIXED_IO 1 1 1 270 -1480n
-preplace netloc processing_system7_0_M_AXI_GP0 1 1 1 280 20n
-preplace netloc smartconnect_0_M00_AXI 1 2 14 790J -80 NJ -80 NJ -80 NJ -80 NJ -80 NJ -80 NJ -80 NJ -80 NJ -80 NJ -80 NJ -80 NJ -80 N -80 6020
-preplace netloc smartconnect_1_M00_AXI 1 0 2 -160 360 300
-preplace netloc smartconnect_0_M01_AXI 1 2 1 800 -20n
-levelinfo -pg 1 -230 50 660 1030 1420 1790 2050 2590 2970 3310 3690 4120 4560 5030 5440 5850 6320 6560
-pagesize -pg 1 -db -bbox -sgen -420 -1610 6740 1570
+preplace port CDCE_IIC -pg 1 -lvl 17 -x 6360 -y 1270 -defaultsOSRD
+preplace port DDR_0 -pg 1 -lvl 14 -x 4930 -y 120 -defaultsOSRD -top
+preplace port FIXED_IO_0 -pg 1 -lvl 14 -x 4960 -y 120 -defaultsOSRD -top
+preplace port port-id_ZmodDcoClkIn -pg 1 -lvl 0 -x 0 -y 1470 -defaultsOSRD
+preplace port port-id_ZmodSync -pg 1 -lvl 17 -x 6360 -y 1450 -defaultsOSRD
+preplace port port-id_REFSEL -pg 1 -lvl 17 -x 6360 -y 1580 -defaultsOSRD
+preplace port port-id_HW_SW_CTRL -pg 1 -lvl 17 -x 6360 -y 1610 -defaultsOSRD
+preplace port port-id_ZmodADC_Sclk -pg 1 -lvl 17 -x 6360 -y 1540 -defaultsOSRD
+preplace port port-id_ZmodADC_SDIO -pg 1 -lvl 17 -x 6360 -y 1480 -defaultsOSRD
+preplace port port-id_ZmodADC_CS -pg 1 -lvl 17 -x 6360 -y 1510 -defaultsOSRD
+preplace port port-id_PDNout_n -pg 1 -lvl 17 -x 6360 -y 1640 -defaultsOSRD
+preplace portBus ZmodADC_Data -pg 1 -lvl 0 -x 0 -y 1500 -defaultsOSRD
+preplace portBus CDCE_GPIO_4 -pg 1 -lvl 0 -x 0 -y 1580 -defaultsOSRD
+preplace portBus CDCE_GPIO_1 -pg 1 -lvl 0 -x 0 -y 1550 -defaultsOSRD
+preplace inst processing_system7_0 -pg 1 -lvl 14 -x 5110 -y 890 -defaultsOSRD
+preplace inst ZmodDigitizerControl_0 -pg 1 -lvl 15 -x 5600 -y 1450 -defaultsOSRD
+preplace inst STATUS_ILA -pg 1 -lvl 16 -x 6130 -y 1150 -defaultsOSRD
+preplace inst xlconstant_0 -pg 1 -lvl 3 -x 750 -y 890 -defaultsOSRD -orient R180
+preplace inst xlconstant_1 -pg 1 -lvl 14 -x 5110 -y 1420 -defaultsOSRD
+preplace inst proc_sys_reset_0 -pg 1 -lvl 14 -x 5110 -y 1170 -defaultsOSRD
+preplace inst util_vector_logic_0 -pg 1 -lvl 14 -x 5110 -y 1570 -defaultsOSRD
+preplace inst ADC_ILA -pg 1 -lvl 14 -x 5110 -y 250 -defaultsOSRD
+preplace inst channel_unpacker_0 -pg 1 -lvl 5 -x 1510 -y 750 -defaultsOSRD
+preplace inst dds_compiler_0 -pg 1 -lvl 4 -x 1120 -y 610 -defaultsOSRD
+preplace inst dds_unpacker_0 -pg 1 -lvl 5 -x 1510 -y 610 -defaultsOSRD
+preplace inst iq_mixer_0 -pg 1 -lvl 6 -x 1880 -y 710 -defaultsOSRD
+preplace inst fir_compiler_0 -pg 1 -lvl 8 -x 2620 -y 710 -defaultsOSRD
+preplace inst axis_wrapper_0 -pg 1 -lvl 7 -x 2240 -y 710 -defaultsOSRD
+preplace inst dco_clock_adapter_0 -pg 1 -lvl 1 -x 120 -y 990 -defaultsOSRD
+preplace inst voltage_cordic -pg 1 -lvl 11 -x 3800 -y 730 -defaultsOSRD
+preplace inst axis_data_fifo_0 -pg 1 -lvl 13 -x 4680 -y 430 -defaultsOSRD
+preplace inst axis_packetizer_0 -pg 1 -lvl 12 -x 4260 -y 570 -defaultsOSRD
+preplace inst proc_sys_reset_1 -pg 1 -lvl 2 -x 410 -y 790 -defaultsOSRD
+preplace inst axis_dwidth_converter_0 -pg 1 -lvl 15 -x 5600 -y 700 -defaultsOSRD
+preplace inst axi_dma_0 -pg 1 -lvl 16 -x 6130 -y 720 -defaultsOSRD
+preplace inst smartconnect_0 -pg 1 -lvl 15 -x 5600 -y 900 -defaultsOSRD
+preplace inst smartconnect_1 -pg 1 -lvl 14 -x 5110 -y 680 -defaultsOSRD -orient R180
+preplace inst stream_enable -pg 1 -lvl 16 -x 6130 -y 950 -defaultsOSRD
+preplace inst axis_gate_0 -pg 1 -lvl 14 -x 5110 -y 490 -defaultsOSRD
+preplace inst fir_compiler_1 -pg 1 -lvl 9 -x 3020 -y 710 -defaultsOSRD
+preplace inst fir_compiler_2 -pg 1 -lvl 10 -x 3400 -y 720 -defaultsOSRD
+preplace inst ila_0 -pg 1 -lvl 16 -x 6130 -y 420 -defaultsOSRD
+preplace inst iq_mixer_1 -pg 1 -lvl 6 -x 1880 -y 530 -defaultsOSRD
+preplace inst axis_wrapper_1 -pg 1 -lvl 7 -x 2240 -y 510 -defaultsOSRD
+preplace inst fir_compiler_3 -pg 1 -lvl 8 -x 2620 -y 500 -defaultsOSRD
+preplace inst fir_compiler_4 -pg 1 -lvl 9 -x 3020 -y 510 -defaultsOSRD
+preplace inst fir_compiler_5 -pg 1 -lvl 10 -x 3400 -y 520 -defaultsOSRD
+preplace inst current_cordic -pg 1 -lvl 11 -x 3800 -y 530 -defaultsOSRD
+preplace inst dds_pinc_bridge_0 -pg 1 -lvl 3 -x 750 -y 620 -defaultsOSRD
+preplace inst xlconcat_0 -pg 1 -lvl 13 -x 4680 -y 900 -defaultsOSRD
+preplace netloc DcoClkIn_0_1 1 0 15 NJ 1470 NJ 1470 NJ 1470 NJ 1470 NJ 1470 NJ 1470 NJ 1470 NJ 1470 NJ 1470 NJ 1470 NJ 1470 NJ 1470 NJ 1470 4890J 1480 NJ
+preplace netloc Net 1 15 2 5790J 1480 NJ
+preplace netloc Op1_0_1 1 0 14 NJ 1550 NJ 1550 NJ 1550 NJ 1550 NJ 1550 NJ 1550 NJ 1550 NJ 1550 NJ 1550 NJ 1550 NJ 1550 NJ 1550 NJ 1550 4850J
+preplace netloc Op2_0_1 1 0 14 NJ 1580 NJ 1580 NJ 1580 NJ 1580 NJ 1580 NJ 1580 NJ 1580 NJ 1580 NJ 1580 NJ 1580 NJ 1580 NJ 1580 NJ 1580 NJ
+preplace netloc ZmodDigitizerControl_0_ZmodDcoClkOut 1 0 16 20 1050 NJ 1050 NJ 1050 NJ 1050 1320J 1040 NJ 1040 NJ 1040 NJ 1040 NJ 1040 NJ 1040 NJ 1040 NJ 1040 NJ 1040 NJ 1040 NJ 1040 5820
+preplace netloc ZmodDigitizerControl_0_aHW_SW_CTRL 1 15 2 NJ 1610 NJ
+preplace netloc ZmodDigitizerControl_0_aREFSEL 1 15 2 5930J 1580 NJ
+preplace netloc ZmodDigitizerControl_0_aZmodSync 1 15 2 5930J 1450 NJ
+preplace netloc ZmodDigitizerControl_0_doDataAxisTdata 1 4 12 1340 1050 NJ 1050 NJ 1050 NJ 1050 NJ 1050 NJ 1050 NJ 1050 NJ 1050 NJ 1050 NJ 1050 NJ 1050 5790
+preplace netloc ZmodDigitizerControl_0_doDataAxisTvalid 1 4 12 1340 300 NJ 300 NJ 300 NJ 300 NJ 300 NJ 300 NJ 300 NJ 300 NJ 300 4850J 350 NJ 350 5780
+preplace netloc ZmodDigitizerControl_0_sConfigError 1 15 1 5920 1190n
+preplace netloc ZmodDigitizerControl_0_sInitDoneADC 1 15 1 5910 1170n
+preplace netloc ZmodDigitizerControl_0_sInitDoneClockGen 1 15 1 5880 1110n
+preplace netloc ZmodDigitizerControl_0_sPDNout_n 1 15 2 NJ 1630 6330J
+preplace netloc ZmodDigitizerControl_0_sPLL_LockClockGen 1 15 1 5890 1130n
+preplace netloc ZmodDigitizerControl_0_sZmodADC_CS 1 15 2 NJ 1510 NJ
+preplace netloc ZmodDigitizerControl_0_sZmodADC_Sclk 1 15 2 NJ 1530 6340J
+preplace netloc ZmodDigitizerControl_0_sZmodDcoPLL_Lock 1 15 1 5900 1150n
+preplace netloc axi_dma_0_s_axis_s2mm_tready 1 15 1 5810 490n
+preplace netloc axis_data_fifo_0_m_axis_tdata 1 13 1 4890 410n
+preplace netloc axis_data_fifo_0_m_axis_tlast 1 13 3 4860 1030 5340J 1020 5800J
+preplace netloc axis_data_fifo_0_m_axis_tvalid 1 13 3 4850 360 NJ 360 5800J
+preplace netloc axis_data_fifo_0_s_axis_tready 1 12 2 4500 290 NJ
+preplace netloc axis_dwidth_converter_0_m_axis_tdata 1 15 1 5820 670n
+preplace netloc axis_dwidth_converter_0_m_axis_tkeep 1 15 1 5850 690n
+preplace netloc axis_dwidth_converter_0_m_axis_tlast 1 15 1 5830 510n
+preplace netloc axis_dwidth_converter_0_m_axis_tvalid 1 15 1 5790 470n
+preplace netloc axis_dwidth_converter_0_s_axis_tready 1 14 2 5400 430 NJ
+preplace netloc axis_gate_0_m_axis_tdata 1 14 1 5360 470n
+preplace netloc axis_gate_0_m_axis_tlast 1 14 2 5370 450 NJ
+preplace netloc axis_gate_0_m_axis_tvalid 1 14 2 5390 410 NJ
+preplace netloc axis_gate_0_s_axis_tready 1 13 3 4880 370 NJ 370 NJ
+preplace netloc axis_packetizer_0_m_axis_tdata 1 12 2 4450 230 N
+preplace netloc axis_packetizer_0_m_axis_tlast 1 12 2 4460 250 NJ
+preplace netloc axis_packetizer_0_m_axis_tvalid 1 12 2 4490 270 NJ
+preplace netloc axis_packetizer_0_s_axis_i_tready 1 11 1 N 540
+preplace netloc axis_packetizer_0_s_axis_tready 1 11 1 4070 620n
+preplace netloc axis_wrapper_0_m_axis_tdata 1 7 1 2410 690n
+preplace netloc axis_wrapper_0_m_axis_tvalid 1 7 1 N 730
+preplace netloc axis_wrapper_1_m_axis_tdata 1 7 1 2410 480n
+preplace netloc axis_wrapper_1_m_axis_tvalid 1 7 1 2430 520n
+preplace netloc channel_unpacker_0_current_channel 1 5 1 1680 490n
+preplace netloc channel_unpacker_0_sample_valid 1 5 1 1690 550n
+preplace netloc channel_unpacker_0_voltage_channel 1 5 1 1700 670n
+preplace netloc cordic_0_m_axis_dout_tdata 1 11 1 4040 580n
+preplace netloc cordic_0_m_axis_dout_tvalid 1 11 1 4060 600n
+preplace netloc cordic_0_s_axis_cartesian_tready 1 10 1 N 730
+preplace netloc cordic_1_m_axis_dout_tdata 1 11 1 4010 500n
+preplace netloc cordic_1_m_axis_dout_tvalid 1 11 1 4020 520n
+preplace netloc cordic_1_s_axis_cartesian_tready 1 10 1 N 530
+preplace netloc dco_clock_adapter_0_dco_clk 1 1 13 220 690 590 710 920 820 1330J 830 NJ 830 2040 810 2430 600 2820 610 3210 620 3590 630 4050 410 4480 210 NJ
+preplace netloc dds_compiler_0_m_axis_data_tdata 1 4 1 N 600
+preplace netloc dds_compiler_0_m_axis_data_tvalid 1 4 1 1330 620n
+preplace netloc dds_compiler_0_s_axis_config_tready 1 3 1 910 610n
+preplace netloc dds_pinc_bridge_0_config_tdata 1 3 1 900 590n
+preplace netloc dds_pinc_bridge_0_config_tvalid 1 3 1 N 630
+preplace netloc dds_unpacker_0_cosine 1 5 1 1720 530n
+preplace netloc dds_unpacker_0_dds_valid 1 5 1 1730 570n
+preplace netloc dds_unpacker_0_sine 1 5 1 1710 510n
+preplace netloc diZmodADC_Data_0_1 1 0 15 NJ 1500 NJ 1500 NJ 1500 NJ 1500 NJ 1500 NJ 1500 NJ 1500 NJ 1500 NJ 1500 NJ 1500 NJ 1500 NJ 1500 NJ 1500 NJ 1500 NJ
+preplace netloc fir_compiler_0_m_axis_data_tdata 1 8 1 2810 690n
+preplace netloc fir_compiler_0_m_axis_data_tvalid 1 8 1 2830 730n
+preplace netloc fir_compiler_0_s_axis_data_tready 1 6 2 2070 610 2420J
+preplace netloc fir_compiler_1_m_axis_data_tdata 1 9 1 N 700
+preplace netloc fir_compiler_1_m_axis_data_tvalid 1 9 1 N 740
+preplace netloc fir_compiler_1_s_axis_data_tready 1 8 1 2830 710n
+preplace netloc fir_compiler_2_m_axis_data_tdata 1 10 1 N 710
+preplace netloc fir_compiler_2_m_axis_data_tvalid 1 10 1 N 750
+preplace netloc fir_compiler_2_s_axis_data_tready 1 9 1 N 720
+preplace netloc fir_compiler_3_m_axis_data_tdata 1 8 1 N 490
+preplace netloc fir_compiler_3_m_axis_data_tvalid 1 8 1 N 530
+preplace netloc fir_compiler_3_s_axis_data_tready 1 6 2 2070 410 2430J
+preplace netloc fir_compiler_4_m_axis_data_tdata 1 9 1 N 500
+preplace netloc fir_compiler_4_m_axis_data_tvalid 1 9 1 N 540
+preplace netloc fir_compiler_4_s_axis_data_tready 1 8 1 N 510
+preplace netloc fir_compiler_5_m_axis_data_tdata 1 10 1 N 510
+preplace netloc fir_compiler_5_m_axis_data_tvalid 1 10 1 N 550
+preplace netloc fir_compiler_5_s_axis_data_tready 1 9 1 N 520
+preplace netloc iq_mixer_0_i_mixed 1 6 1 N 690
+preplace netloc iq_mixer_0_mixer_valid 1 6 1 N 730
+preplace netloc iq_mixer_0_q_mixed 1 6 1 N 710
+preplace netloc iq_mixer_1_i_mixed 1 6 1 2030 490n
+preplace netloc iq_mixer_1_mixer_valid 1 6 1 2060 530n
+preplace netloc iq_mixer_1_q_mixed 1 6 1 2050 510n
+preplace netloc proc_sys_reset_0_peripheral_aresetn 1 14 2 5410 580 5860
+preplace netloc proc_sys_reset_1_peripheral_aresetn 1 2 11 580 820 900J 840 NJ 840 NJ 840 NJ 840 NJ 840 NJ 840 NJ 840 NJ 840 4030 420 4470
+preplace netloc processing_system7_0_FCLK_CLK0 1 12 4 4510 560 4880 1070 5380 560 5870
+preplace netloc processing_system7_0_FCLK_RESET0_N 1 1 14 230 1150 NJ 1150 NJ 1150 NJ 1150 NJ 1150 NJ 1150 NJ 1150 NJ 1150 NJ 1150 NJ 1150 NJ 1150 NJ 1150 4850 1270 5330
+preplace netloc stream_enable_gpio2_io_o 1 2 15 600 1280 NJ 1280 NJ 1280 NJ 1280 NJ 1280 NJ 1280 NJ 1280 NJ 1280 NJ 1280 NJ 1280 NJ 1280 NJ 1280 5420J 1210 5850J 1280 6340
+preplace netloc util_vector_logic_0_Res 1 14 1 5420 1520n
+preplace netloc xlconstant_0_dout 1 1 14 240 890 590 830 NJ 830 1320 850 NJ 850 NJ 850 NJ 850 NJ 850 NJ 850 NJ 850 4070J 830 NJ 830 4870 1360 5330
+preplace netloc xlconstant_1_dout 1 14 1 5360 1400n
+preplace netloc axi_dma_0_s2mm_introut 1 12 5 4510 1060 NJ 1060 5350J 1030 NJ 1030 6330
+preplace netloc xlconcat_0_dout 1 13 1 4850J 900n
+preplace netloc ZmodDigitizerControl_0_CDCE_IIC 1 15 2 NJ 1270 NJ
+preplace netloc axi_dma_0_M_AXI_S2MM 1 14 3 5350 570 NJ 570 6330
+preplace netloc axis_dwidth_converter_0_M_AXIS 1 15 1 N 650
+preplace netloc processing_system7_0_DDR 1 14 1 5330 140n
+preplace netloc processing_system7_0_FIXED_IO 1 14 1 5340 130n
+preplace netloc processing_system7_0_M_AXI_GP0 1 14 1 N 870
+preplace netloc smartconnect_0_M00_AXI 1 15 1 5840 630n
+preplace netloc smartconnect_0_M01_AXI 1 15 1 5840 910n
+preplace netloc smartconnect_1_M00_AXI 1 13 1 4890 680n
+levelinfo -pg 1 0 120 410 750 1120 1510 1880 2240 2620 3020 3400 3800 4260 4680 5110 5600 6130 6360
+pagesize -pg 1 -db -bbox -sgen -190 0 6520 1690
 "
 }
 {

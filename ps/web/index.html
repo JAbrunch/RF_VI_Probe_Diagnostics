@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>RF V/I Probe Diagnostics</title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+</head>
+
+<body>
+
+    <header class="top-bar">
+
+        <div>
+            <h1>RF V/I Probe Diagnostics</h1>
+
+            <p class="subtitle">
+                Zynq-7000 Measurement Interface
+            </p>
+        </div>
+
+
+        <div class="status-container">
+
+            <span class="status-label">
+                System Status
+            </span>
+
+            <span
+                id="systemStatus"
+                class="status simulation"
+            >
+                SIMULATION
+            </span>
+
+        </div>
+
+    </header>
+
+
+    <main class="dashboard">
+
+
+        <!-- Frequency Control -->
+
+        <section class="panel frequency-panel">
+
+            <div class="panel-header">
+
+                <div>
+                    <h2>Operating Frequency</h2>
+
+                    <p class="panel-description">
+                        Frequency used to configure the RF measurement system.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="frequency-control">
+
+                <input
+                    id="frequencyInput"
+                    type="number"
+                    min="4"
+                    max="8"
+                    step="0.001"
+                    value="6.500"
+                >
+
+                <span class="unit">
+                    MHz
+                </span>
+
+                <button id="setFrequencyButton">
+                    Set Frequency
+                </button>
+
+            </div>
+
+
+            <p
+                id="frequencyMessage"
+                class="message"
+            >
+                Valid range: 4.000 MHz - 8.000 MHz
+            </p>
+
+        </section>
+
+
+        <!-- Measurement Cards -->
+
+        <section class="measurement-grid">
+
+
+            <!-- Voltage Channel -->
+
+            <article class="panel measurement-card">
+
+                <div class="panel-header">
+
+                    <div>
+                        <h2>Voltage Channel</h2>
+
+                        <p class="panel-description">
+                            Current validated FPGA / ARM measurement path.
+                        </p>
+                    </div>
+
+                    <span class="channel-state active">
+                        ACTIVE
+                    </span>
+
+                </div>
+
+
+                <div class="measurement-row">
+
+                    <span class="measurement-label">
+                        Peak Voltage
+                    </span>
+
+                    <span
+                        id="vpeak"
+                        class="measurement-value"
+                    >
+                        --
+                    </span>
+
+                </div>
+
+
+                <div class="measurement-row">
+
+                    <span class="measurement-label">
+                        Peak-to-Peak Voltage
+                    </span>
+
+                    <span
+                        id="vpp"
+                        class="measurement-value"
+                    >
+                        --
+                    </span>
+
+                </div>
+
+
+                <div class="measurement-row">
+
+                    <span class="measurement-label">
+                        RMS Voltage
+                    </span>
+
+                    <span
+                        id="vrms"
+                        class="measurement-value"
+                    >
+                        --
+                    </span>
+
+                </div>
+
+
+                <div class="measurement-row">
+
+                    <span class="measurement-label">
+                        Phase
+                    </span>
+
+                    <span
+                        id="phase"
+                        class="measurement-value"
+                    >
+                        --
+                    </span>
+
+                </div>
+
+            </article>
+
+
+            <!-- Current Channel -->
+
+            <article class="panel measurement-card pending-card">
+
+                <div class="panel-header">
+
+                    <div>
+                        <h2>Current Channel</h2>
+
+                        <p class="panel-description">
+                            Second FPGA measurement channel is not integrated yet.
+                        </p>
+                    </div>
+
+                    <span class="channel-state pending">
+                        PENDING
+                    </span>
+
+                </div>
+
+
+                <div class="measurement-row">
+
+                    <span class="measurement-label">
+                        Magnitude
+                    </span>
+
+                    <span class="measurement-value unavailable">
+                        --
+                    </span>
+
+                </div>
+
+
+                <div class="measurement-row">
+
+                    <span class="measurement-label">
+                        Phase
+                    </span>
+
+                    <span class="measurement-value unavailable">
+                        --
+                    </span>
+
+                </div>
+
+
+                <div class="measurement-row">
+
+                    <span class="measurement-label">
+                        Phase Difference
+                    </span>
+
+                    <span class="measurement-value unavailable">
+                        --
+                    </span>
+
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <!-- DMA / Calibration Debug -->
+
+        <section class="panel">
+
+            <div class="panel-header">
+
+                <div>
+                    <h2>DMA / Calibration Debug</h2>
+
+                    <p class="panel-description">
+                        Engineering information from the current
+                        single-channel PS / PL data path.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <table class="data-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Value</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    <tr>
+                        <td>Operating Frequency</td>
+
+                        <td id="tableFrequency">
+                            --
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>Sample Index</td>
+
+                        <td id="sampleIndex">
+                            --
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>Magnitude Raw</td>
+
+                        <td
+                            id="magnitudeRaw"
+                            class="raw-value"
+                        >
+                            --
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>Phase Raw</td>
+
+                        <td
+                            id="phaseRaw"
+                            class="raw-value"
+                        >
+                            --
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>ADC Peak Raw</td>
+
+                        <td id="adcPeakRaw">
+                            --
+                        </td>
+                    </tr>
+
+
+                    <tr>
+                        <td>ADC Peak Calibrated</td>
+
+                        <td id="adcPeakCal">
+                            --
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+
+        <!-- Current DMA Format -->
+
+        <section class="panel dma-panel">
+
+            <div class="panel-header">
+
+                <div>
+                    <h2>Current DMA Format</h2>
+
+                    <p class="panel-description">
+                        Current single-channel packet format implemented
+                        by the FPGA.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="dma-layout">
+
+                <div class="dma-field">
+
+                    <span class="dma-byte-range">
+                        Bytes 0-5
+                    </span>
+
+                    <strong>
+                        Magnitude
+                    </strong>
+
+                    <span id="magnitudeWidth">
+                        --
+                    </span>
+
+                </div>
+
+
+                <div class="dma-field">
+
+                    <span class="dma-byte-range">
+                        Bytes 6-11
+                    </span>
+
+                    <strong>
+                        Phase
+                    </strong>
+
+                    <span id="phaseWidth">
+                        --
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="dma-summary">
+
+                <div>
+
+                    <span class="summary-label">
+                        Sample Size
+                    </span>
+
+                    <strong id="dmaSampleSize">
+                        --
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span class="summary-label">
+                        PL Output Rate
+                    </span>
+
+                    <strong id="sampleRate">
+                        --
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+
+    <script src="app.js"></script>
+
+</body>
+
+</html>

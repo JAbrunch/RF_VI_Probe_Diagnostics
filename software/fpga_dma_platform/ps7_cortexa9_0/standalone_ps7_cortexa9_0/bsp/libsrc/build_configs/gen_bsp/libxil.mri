@@ -2,6 +2,7 @@ create libxil.a
 addlib C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/ps7_cortexa9_0/standalone_ps7_cortexa9_0/bsp/libsrc/build_configs/gen_bsp/libsrc/xadcps/src/libxadcps.a
 addlib C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/ps7_cortexa9_0/standalone_ps7_cortexa9_0/bsp/libsrc/build_configs/gen_bsp/libsrc/usbps/src/libusbps.a
 addlib C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/ps7_cortexa9_0/standalone_ps7_cortexa9_0/bsp/libsrc/build_configs/gen_bsp/libsrc/uartps/src/libuartps.a
+addlib C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/ps7_cortexa9_0/standalone_ps7_cortexa9_0/bsp/libsrc/build_configs/gen_bsp/libsrc/ttcps/src/libttcps.a
 addlib C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/ps7_cortexa9_0/standalone_ps7_cortexa9_0/bsp/libsrc/build_configs/gen_bsp/libsrc/sdps/src/libsdps.a
 addlib C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/ps7_cortexa9_0/standalone_ps7_cortexa9_0/bsp/libsrc/build_configs/gen_bsp/libsrc/scuwdt/src/libscuwdt.a
 addlib C:/Users/brunch/eclypse_test_project/software/fpga_dma_platform/ps7_cortexa9_0/standalone_ps7_cortexa9_0/bsp/libsrc/build_configs/gen_bsp/libsrc/scutimer/src/libscutimer.a
