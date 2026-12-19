@@ -3,3 +3,4 @@ __pycache__/
 captures/
 *.rvi
 *.rvi.json
+vitis_workspace/

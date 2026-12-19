@@ -59,3 +59,13 @@ Release/
 .settings/
 .project
 .cproject
+
+# Local development backups
+/rf_network_integration_asdf/
+/rf_network_integration_backup/
+/rf_network_integration_backupv2/
+/rf_network_integration_backupv3/
+
+# Local archived projects
+/software/dma_test.zip
+/software/rf_network_refactor_test.zip

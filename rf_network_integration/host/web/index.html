@@ -3,75 +3,121 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>RF V/I PS API Demo</title>
-    <link rel="stylesheet" href="style.css">
+    <title>RF V/I Probe</title>
+    <link rel="stylesheet" href="style.css?v=3s-stats-v3">
 </head>
 <body>
     <header>
-        <div>
-            <h1>RF V/I Probe Diagnostics</h1>
-            <p>PS networking + reconstructed waveform integration demo</p>
+        <div class="brand">
+            <h1>RF V/I Probe</h1>
+            <span class="build-label">3-second statistics + std dev · GUI build v3</span>
         </div>
-        <span id="systemStatus">DISCONNECTED</span>
+        <span id="systemStatus" class="status">Connecting…</span>
     </header>
 
     <main>
-        <section class="panel">
-            <button id="startAcquisition">Start acquisition</button>
-            <button id="stopAcquisition">Stop and verify recording</button>
-            <a href="/api/export.csv">Export recorded CSV snapshot</a>
-            <p id="commandStatus">Connect receiver, then start acquisition.</p>
-            <p id="recordingStatus">No records yet.</p>
-            <p>ADC input volts require sensor calibration before reporting physical volts or amps.</p>
-        </section>
-        <section class="panel">
-            <h2>Operating Frequency</h2>
-            <div class="control-row">
-                <input id="frequencyInput" type="number" min="4" max="8" step="0.001" value="6.500">
-                <span>MHz</span>
-                <button id="setFrequencyButton" type="button">Set Frequency</button>
+        <section class="panel controls">
+            <div class="frequency">
+                <label for="frequencyInput">Frequency</label>
+                <div class="field">
+                    <input id="frequencyInput" type="number" step="any" min="0" value="6.500" inputmode="decimal">
+                    <select id="frequencyUnit" aria-label="Frequency unit">
+                        <option value="-6">µHz</option>
+                        <option value="-3">mHz</option>
+                        <option value="0">Hz</option>
+                        <option value="3">kHz</option>
+                        <option value="6" selected>MHz</option>
+                    </select>
+                </div>
+                <button id="setFrequencyButton" type="button" class="secondary">Set</button>
+                <small id="frequencyRange">Designed for 4–8 MHz</small>
             </div>
-            <p id="frequencyMessage">Configured frequency is not a measured RF frequency.</p>
+            <div class="actions">
+                <button id="toggleAcquisition" type="button" class="primary">Start</button>
+                <a id="exportCsv" class="button secondary" href="/api/export.csv">Export CSV</a>
+            </div>
+            <p id="message" class="message" hidden></p>
         </section>
 
         <section class="cards">
-            <div class="panel">
+            <div class="panel card">
                 <h2>Voltage</h2>
-                <p id="voltageKind">ADC input</p>
-                <p>Peak: <strong id="vpeak">--</strong></p>
-                <p>RMS: <strong id="vrms">--</strong></p>
+                <div class="value" id="vpeak">--</div>
+                <div class="sub">peak · RMS <span id="vrms">--</span></div>
+                <div class="stats-pair" aria-label="Voltage RMS three-second statistics">
+                    <div><span class="stats-label">3s RMS mean</span><span class="stats-number" id="vMean">--</span></div>
+                    <div><span class="stats-label">3s RMS variance</span><span class="stats-number" id="vVariance">--</span></div>
+                    <div><span class="stats-label">3s RMS std dev</span><span class="stats-number" id="vStdDev">--</span></div>
+                </div>
             </div>
-            <div class="panel">
+            <div class="panel card">
                 <h2>Current</h2>
-                <p>Peak: <strong id="ipeak">PENDING</strong></p>
-                <p>RMS: <strong id="irms">PENDING</strong></p>
+                <div class="value" id="ipeak">--</div>
+                <div class="sub">peak · RMS <span id="irms">--</span></div>
+                <div class="stats-pair" aria-label="Current RMS three-second statistics">
+                    <div><span class="stats-label">3s RMS mean</span><span class="stats-number" id="iMean">--</span></div>
+                    <div><span class="stats-label">3s RMS variance</span><span class="stats-number" id="iVariance">--</span></div>
+                    <div><span class="stats-label">3s RMS std dev</span><span class="stats-number" id="iStdDev">--</span></div>
+                </div>
             </div>
-            <div class="panel">
-                <h2>Phase Difference</h2>
-                <strong class="big" id="phaseDifference">PENDING</strong>
-                <p>Δφ = φV − φI</p>
+            <div class="panel card">
+                <h2>Phase</h2>
+                <div class="value" id="phaseDifference">--</div>
+                <div class="sub">voltage − current · PF <span id="powerFactor">--</span></div>
+                <div class="sub" id="phaseCalibrationStatus">Sensor phase calibration pending</div>
+                <div class="stats-pair" aria-label="Phase three-second statistics">
+                    <div><span class="stats-label">3s mean</span><span class="stats-number" id="phaseMean">--</span></div>
+                    <div><span class="stats-label">3s variance</span><span class="stats-number" id="phaseVariance">--</span></div>
+                    <div><span class="stats-label">3s std dev</span><span class="stats-number" id="phaseStdDev">--</span></div>
+                </div>
             </div>
         </section>
+        <section class="cards power">
+            <div class="panel card">
+                <h2>Apparent power</h2>
+                <div class="value" id="apparentPower">--</div>
+                <div class="sub">V<sub>rms</sub> × I<sub>rms</sub></div>
+            </div>
+            <div class="panel card">
+                <h2>Real power</h2>
+                <div class="value" id="realPower">--</div>
+                <div class="sub" id="powerAverageStatus">V<sub>rms</sub> × I<sub>rms</sub> × cos φ</div>
+                <div class="stats-pair" aria-label="Real power three-second statistics">
+                    <div><span class="stats-label">3s mean</span><span class="stats-number" id="powerMean">--</span></div>
+                    <div><span class="stats-label">3s variance</span><span class="stats-number" id="powerVariance">--</span></div>
+                    <div><span class="stats-label">3s std dev</span><span class="stats-number" id="powerStdDev">--</span></div>
+                </div>
+            </div>
+            <div class="panel card">
+                <h2>Reactive power</h2>
+                <div class="value" id="reactivePower">--</div>
+                <div class="sub">Im{V I*} (var)</div>
+            </div>
+        </section>
+        <p id="statisticsStatus" class="note stats-status" aria-live="off">3s statistics: waiting for first complete window (settling excluded).</p>
+        <p id="uncertaintyNote" class="note">Assumed power uncertainty: --</p>
+        <p id="unitsNote" class="note" hidden>Uncalibrated: values are ADC input levels (mV, and mV² for power). Start the bridge with --voltage-scale and --current-v-per-a to show volts, amps and watts.</p>
 
         <section class="panel">
-            <h2>Reconstructed RF Waveforms</h2>
-            <label>Total time window (µs): <input id="timeWindow" type="number" min="0.05" max="10" step="0.05" value="0.5"></label>
-            <p>Ideal normalized sinusoids, not ADC captures. Voltage is the phase reference.</p>
-            <canvas id="waveformCanvas" aria-label="Reconstructed RF waveform graph"></canvas>
-            <p id="waveformCaption"></p>
+            <div class="panel-head">
+                <h2>Waveform</h2>
+                <label>Window
+                    <input id="timeWindow" type="number" min="0" step="any" value="1" aria-label="Waveform window">
+                    <select id="timeWindowUnit" aria-label="Window unit">
+                        <option value="1e-9">ns</option>
+                        <option value="1e-6" selected>µs</option>
+                        <option value="1e-3">ms</option>
+                        <option value="1">s</option>
+                    </select>
+                </label>
+            </div>
+            <canvas id="waveformCanvas" aria-label="Voltage and current waveform"></canvas>
         </section>
 
-        <section class="panel">
-            <h2>Data Interface</h2>
-            <p>Real power: <strong id="realPower">PENDING SENSOR CALIBRATION</strong></p>
-            <p>Source: <strong id="dataSource">--</strong></p>
-            <p>Sequence number: <strong id="sequenceNumber">--</strong></p>
-            <p>Configured frequency: <strong id="configuredFrequency">--</strong></p>
-            <p>API: <code id="apiAddress">--</code></p>
-        </section>
+        <footer><span id="recordingStatus">0 samples recorded</span></footer>
     </main>
 
-    <script src="waveform.js"></script>
-    <script src="app.js"></script>
+    <script src="waveform.js?v=clean-2"></script>
+    <script src="app.js?v=3s-stats-v3"></script>
 </body>
 </html>

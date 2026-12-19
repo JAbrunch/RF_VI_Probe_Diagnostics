@@ -2,6 +2,10 @@
 
 Prepared against the four uploaded branch ZIP snapshots on October 23, 2026. This is a new application and host package, not a modification to the uploaded archives. PL RTL is unchanged.
 
+## Code navigation
+
+See [the code map](docs/code_map.md) for the firmware functions, host receiver, calibration, and GUI frequency-control path. The October 26 refactor applies CJ’s PA1 comment/brace style and separates startup, command actions, replies, and capture servicing into named helpers. Protocol and acquisition behavior are preserved.
+
 ## Scope and design choice
 
 This implementation uses TCP for complete processed-measurement recording, with separate command (7000) and binary data (7001) connections. UDP is not implemented. The choice follows the requirement to export every collected processed record. TCP is not a guarantee against acquisition overflow: the firmware detects a full ring, stops rearming DMA, and reports an incomplete capture. Hardware FIFO/sample loss must also be validated independently.
@@ -28,7 +32,15 @@ The browser refreshes the latest snapshot at 4 Hz; the recorder saves every rece
 
 ## 1. Test at home first — no board or instruments
 
-Unzip the package and open a terminal in `rf_network_integration`.
+From `rf_network_integration`, launch the simulator, bridge, and browser together:
+
+```sh
+python3 host/run_gui.py
+```
+
+On Windows use `py -3 host/run_gui.py`. Use `--port 8766` if a GUI is already on 8765.
+Select µHz, mHz, Hz, kHz, or MHz and enter a simulated frequency from 1 µHz through 20 MHz in 1 µHz increments. Hardware mode uses the firmware’s 4–8 MHz range.
+After an acquisition, click **Stop and verify recording** before closing the launcher with Ctrl+C.
 
 Terminal 1:
 
@@ -143,3 +155,27 @@ python3 -m unittest discover -s tests -v
 ## Provenance
 
 Retained hardware-specific calibration, DDS, interrupt wrapper, timer-platform and Vitis build/template files came from the supplied josh-branch archive. Their original license notices remain. Web assets came from the supplied cj-branch archive and were adapted. New ring/network/bridge/protocol/simulator/test code implements the proposed integration. Original archives are untouched.
+
+## GUI update: 3-second measurement statistics (Dec 9, 2026)
+
+The **live** readouts are unchanged: the browser polls every 250 ms, and
+existing complex-power averaging still uses the configured 1-second window.
+Each completed, **nonoverlapping 3-second window of settled acquisition data**
+now provides the mean and **population variance** of the following calibrated
+per-record measurements beside the corresponding GUI reading:
+
+- Voltage RMS: mean V, variance V².
+- Current RMS: mean A, variance A².
+- Voltage-minus-current phase: circular/wrap-aware mean degrees and variance deg².
+- Real power: mean W and variance W², calculated from each record's
+  `Vrms * Irms * cos(phase)` (not the variance of the 4 Hz GUI readout).
+
+These statistics use the same nominally 5,000 records/s subsampling as the
+existing 1-second complex-power calculation. They reset on run or frequency
+changes and exclude firmware settling-marked frames. The last completed
+3-second summary stays visible until another window completes. Statistics are
+unavailable if voltage/current scaling is missing. This is **measurement
+variability**, not calibration uncertainty or an accuracy specification.
+
+Only the host bridge and GUI were updated; firmware, FPGA RTL, acquisition
+protocol, binary capture and CSV export fields were not modified.

@@ -20,6 +20,8 @@ Two TCP connections: board port 7000 is command/response, port 7001 publishes bi
 | 56 | 4 | Nominal paired record rate, currently 100000/s |
 | 60 | 4 | Reserved, must be zero |
 
+Fractional-Hz simulation records use header version 2. Offset 32 holds whole hertz and offset 60 holds the fractional remainder in microhertz (1–999999). Whole-Hz simulation records and board records use version 1. CSV expresses both versions in hertz.
+
 Each payload record is current magnitude uint48, current phase int48, voltage magnitude uint48, voltage phase int48. Magnitudes remain raw CORDIC codes. The protocol does not carry hardware acquisition timestamps, individual hardware sample counters, or sensor calibration factors. Nominal record timing and firmware-generated continuity counters do not detect upstream sample loss.
 
 Command examples:
